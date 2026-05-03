@@ -175,3 +175,8 @@ flutter build apk --release
 - 你可以在 GPL-3.0 条款下使用、修改和分发本项目代码。
 - 分发基于本项目的修改版本时，必须继续以 GPL-3.0 进行开源。
 - 完整协议文本见：[LICENSE](LICENSE)
+
+## 人员说明
+
+- 核心: [SH-XK-CL](https://github.com/SH-XK-CL)
+- 次开发/仓库管理: [CloudSwordSage](https://github.com/CloudSwordSage)
