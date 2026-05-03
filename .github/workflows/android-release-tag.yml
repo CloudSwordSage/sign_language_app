@@ -95,15 +95,6 @@ jobs:
             echo "EOF"
           } >> "${GITHUB_OUTPUT}"
 
-      - name: Upload APK and SHA1 artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-apk-release-${{ github.ref_name }}
-          path: |
-            build/app/outputs/flutter-apk/*-release.apk
-            build/app/outputs/flutter-apk/*-release.apk.sha1
-          if-no-files-found: error
-
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:

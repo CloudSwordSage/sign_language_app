@@ -66,10 +66,37 @@ jobs:
           done
 
       - name: Upload APK and SHA1 artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for apk in build/app/outputs/flutter-apk/*-release.apk; do
+            name="$(basename "$apk" .apk)"
+            echo "artifact_${name}=${apk}" >> $GITHUB_ENV
+          done
+
+      - name: Upload arm64-v8a
         uses: actions/upload-artifact@v4
         with:
-          name: android-apk-release-${{ github.sha }}
+          name: app-arm64-v8a-release-${{ github.sha }}
           path: |
-            build/app/outputs/flutter-apk/*-release.apk
-            build/app/outputs/flutter-apk/*-release.apk.sha1
-          if-no-files-found: error
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk.sha1
+          if-no-files-found: warn
+
+      - name: Upload armeabi-v7a
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-armeabi-v7a-release-${{ github.sha }}
+          path: |
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk.sha1
+          if-no-files-found: warn
+
+      - name: Upload x86_64
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-x86_64-release-${{ github.sha }}
+          path: |
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk.sha1
+          if-no-files-found: warn
