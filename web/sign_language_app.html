@@ -1,0 +1,3712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#c96442">
+    <title>手语翻译</title>
+    <style>
+        /* Claude (Anthropic) Design System */
+        :root {
+            --primary: #c96442;
+            --primary-light: #d97757;
+            --primary-dark: #a85235;
+            --surface: #f5f4ed;
+            --surface-alt: #faf9f5;
+            --surface-container: #e8e6dc;
+            --surface-container-low: #f0eee6;
+            --surface-dark: #30302e;
+            --surface-deep: #141413;
+            --on-surface: #141413;
+            --on-surface-variant: #5e5d59;
+            --on-surface-tertiary: #87867f;
+            --on-dark: #faf9f5;
+            --on-dark-secondary: #b0aea5;
+            --border: #f0eee6;
+            --border-strong: #e8e6dc;
+            --border-dark: #30302e;
+            --error: #b53333;
+            --success: #1D9E75;
+            --warning: #F59E0B;
+            --focus: #3898ec;
+            --font-serif: Georgia, 'Noto Serif SC', 'Source Han Serif SC', serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --shadow-ring: 0px 0px 0px 1px var(--border-strong);
+            --shadow-whisper: rgba(0,0,0,0.05) 0px 4px 24px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--surface);
+            color: var(--on-surface);
+            overflow-x: hidden;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        /* Pages */
+        .page { display:none; min-height:100vh; min-height:100dvh; }
+        .page.active { display:flex; flex-direction:column; }
+
+        /* Home */
+        .home-page { background:var(--surface); padding:0 24px; padding-top:env(safe-area-inset-top,20px); padding-bottom:env(safe-area-inset-bottom,20px); }
+        .home-header { display:flex; justify-content:space-between; align-items:center; padding:20px 0 8px; }
+        .home-header h1 { font-family:var(--font-serif); font-size:28px; font-weight:500; color:var(--on-surface); letter-spacing:-0.3px; }
+        .home-header .subtitle { font-size:13px; color:var(--on-surface-tertiary); margin-top:2px; }
+        .icon-btn { width:44px; height:44px; border-radius:var(--radius-md); border:none; background:var(--surface-container); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:20px; color:var(--on-surface-variant); transition:all 0.2s; box-shadow:var(--shadow-ring); }
+        .icon-btn:active { transform:scale(0.95); }
+        .start-card { margin-top:28px; background:var(--primary); border-radius:var(--radius-xl); padding:28px; color:var(--on-dark); position:relative; overflow:hidden; cursor:pointer; transition:transform 0.2s; user-select:none; }
+        .start-card:active { transform:scale(0.97); }
+        .start-card::before { content:''; position:absolute; right:-20px; top:-20px; width:140px; height:140px; background:rgba(255,255,255,0.08); border-radius:50%; }
+        .start-card::after { content:''; position:absolute; right:20px; bottom:-30px; width:100px; height:100px; background:rgba(255,255,255,0.05); border-radius:50%; }
+        .start-card-icon { width:56px; height:56px; background:rgba(255,255,255,0.15); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:16px; }
+        .start-card h2 { font-family:var(--font-serif); font-size:22px; font-weight:500; }
+        .start-card p { font-size:13px; opacity:0.75; margin-top:4px; line-height:1.5; }
+        .features-row { display:flex; gap:12px; margin-top:20px; }
+        .feature-chip { flex:1; background:var(--surface-alt); border-radius:var(--radius-md); padding:14px 8px; text-align:center; border:1px solid var(--border); }
+        .feature-chip .fi { font-size:20px; margin-bottom:4px; }
+        .feature-chip .fl { font-size:11px; font-weight:500; color:var(--on-surface-variant); }
+        .section-title { font-family:var(--font-serif); font-size:16px; font-weight:500; margin-top:28px; margin-bottom:12px; color:var(--on-surface); }
+        .lang-selector { display:flex; gap:8px; }
+        .lang-btn { padding:8px 14px; border-radius:20px; border:none; font-size:13px; cursor:pointer; transition:all 0.2s; font-weight:400; background:var(--surface-container); color:var(--on-surface-variant); }
+        .lang-btn.active { background:var(--primary); color:var(--on-dark); font-weight:500; }
+        .history-card { margin-top:12px; background:var(--surface-alt); border-radius:var(--radius-lg); padding:16px; display:flex; align-items:center; cursor:pointer; transition:background 0.2s; border:1px solid var(--border); }
+        .history-card:active { background:var(--surface-container); }
+        .history-card .hi { width:36px; height:36px; min-width:36px; background:var(--surface-container); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--primary); margin-right:12px; }
+        .history-card .ht h3 { font-size:15px; font-weight:500; }
+        .history-card .ht p { font-size:13px; color:var(--on-surface-variant); margin-top:2px; }
+        .history-card .ha { margin-left:auto; color:var(--on-surface-tertiary); font-size:18px; }
+        .home-footer { margin-top:auto; padding:16px 0; text-align:center; font-size:13px; color:var(--on-surface-tertiary); line-height:1.6; }
+
+        /* Model status banner */
+        .model-banner { margin-top:16px; padding:12px 16px; border-radius:var(--radius-md); font-size:13px; display:flex; align-items:flex-start; gap:10px; line-height:1.5; }
+        .model-banner.loading { background:#FEF3C7; color:#92400E; }
+        .model-banner.ready { background:#D1FAE5; color:#065F46; }
+        .model-banner.error { background:#FEE2E2; color:#991B1B; }
+        .model-banner .spinner { width:16px; height:16px; min-width:16px; border:2px solid rgba(0,0,0,0.15); border-top-color:currentColor; border-radius:50%; animation:spin 0.8s linear infinite; margin-top:1px; }
+        .model-banner .banner-detail { font-size:11px; opacity:0.7; margin-top:2px; word-break:break-all; }
+
+        /* Camera */
+        .camera-page { background:var(--surface-deep); position:relative; height:100vh; height:100dvh; }
+        .camera-page video { width:100%; height:100%; object-fit:cover; }
+        .camera-page video.mirrored { transform:scaleX(-1); }
+        .landmark-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+        .camera-overlay { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; pointer-events:none; }
+        .camera-overlay > * { pointer-events:auto; }
+        .camera-top-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; padding-top:max(12px, env(safe-area-inset-top)); }
+        .cam-btn { width:44px; height:44px; border-radius:50%; border:none; background:rgba(20,20,19,0.65); color:var(--on-dark-secondary); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:20px; }
+        .confidence-badge { background:rgba(20,20,19,0.7); border-radius:20px; padding:6px 12px; display:flex; align-items:center; gap:6px; font-size:12px; color:var(--on-dark); }
+        .confidence-dot { width:8px; height:8px; border-radius:50%; background:#4ADE80; }
+        .camera-bottom { padding:16px 24px; padding-bottom:max(16px, env(safe-area-inset-bottom)); }
+        .subtitle-box { background:rgba(20,20,19,0.78); border:0.5px solid rgba(250,249,245,0.12); border-radius:var(--radius-lg); padding:14px 20px; text-align:center; color:var(--on-dark); font-family:var(--font-serif); font-size:22px; font-weight:500; letter-spacing:1px; line-height:1.4; transition:opacity 0.3s, transform 0.3s; min-height:52px; display:flex; align-items:center; justify-content:center; }
+        .subtitle-box.waiting { font-size:14px; font-family:var(--font-sans); color:rgba(250,249,245,0.6); }
+        .subtitle-box .spinner { width:14px; height:14px; border:2px solid rgba(250,249,245,0.3); border-top-color:rgba(250,249,245,0.8); border-radius:50%; animation:spin 0.8s linear infinite; margin-right:10px; flex-shrink:0; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .controls-row { display:flex; justify-content:space-evenly; align-items:center; margin-top:16px; }
+        .ctrl-btn { width:48px; height:48px; border-radius:50%; border:none; background:rgba(20,20,19,0.65); color:var(--on-dark-secondary); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:22px; transition:background 0.2s; }
+        .ctrl-btn.tts-on { background:rgba(201,100,66,0.8); color:var(--on-dark); }
+        .main-btn { width:72px; height:72px; border-radius:50%; border:3px solid var(--on-dark); background:var(--primary); color:var(--on-dark); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:32px; transition:background 0.2s, transform 0.15s; }
+        .main-btn:active { transform:scale(0.92); }
+        .main-btn.recording { background:var(--error); }
+        .camera-status { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--on-dark); background:var(--surface-deep); z-index:5; }
+        .camera-status.hidden { display:none; }
+        .camera-status .status-spinner { width:48px; height:48px; border:3px solid rgba(250,249,245,0.2); border-top-color:var(--primary-light); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:16px; }
+        .camera-status .status-text { color:rgba(250,249,245,0.7); font-size:15px; }
+        .camera-status .status-sub { color:rgba(250,249,245,0.4); font-size:12px; margin-top:8px; max-width:260px; text-align:center; line-height:1.4; }
+
+        /* Detected gesture display */
+        .gesture-label { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:rgba(250,249,245,0.12); font-family:var(--font-serif); font-size:72px; font-weight:500; pointer-events:none; text-transform:uppercase; letter-spacing:4px; z-index:1; transition:opacity 0.5s; }
+
+        /* History */
+        .history-page { background:var(--surface); }
+        .app-bar { background:var(--surface); padding:12px 16px; padding-top:max(12px, env(safe-area-inset-top)); display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:10; }
+        .app-bar .back-btn { width:40px; height:40px; border:none; background:none; font-size:24px; cursor:pointer; color:var(--on-surface); display:flex; align-items:center; justify-content:center; }
+        .app-bar h1 { font-family:var(--font-serif); font-size:18px; font-weight:500; position:absolute; left:50%; transform:translateX(-50%); }
+        .app-bar .action-btn { width:40px; height:40px; border:none; background:none; font-size:20px; cursor:pointer; color:var(--error); display:flex; align-items:center; justify-content:center; }
+        .history-list { padding:16px; display:flex; flex-direction:column; gap:8px; padding-bottom:40px; }
+        .history-item { background:var(--surface-alt); border-radius:var(--radius-md); padding:14px 16px; display:flex; align-items:flex-start; gap:12px; border:1px solid var(--border); }
+        .history-item .h-icon { width:36px; height:36px; min-width:36px; background:var(--surface-container); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--primary); }
+        .history-item .h-text { font-size:15px; font-weight:500; }
+        .history-item .h-meta { font-size:12px; color:var(--on-surface-tertiary); margin-top:4px; display:flex; gap:8px; }
+        .history-item .h-meta .lang-tag { color:var(--primary); font-weight:600; }
+        .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:80px 20px; color:var(--on-surface-variant); }
+        .empty-state .ei { font-size:64px; opacity:0.3; margin-bottom:16px; }
+        .empty-state p { font-size:16px; }
+        .empty-state .sub { font-size:13px; opacity:0.6; margin-top:8px; }
+
+        /* Settings */
+        .settings-page { background:var(--surface); }
+        .settings-body { padding:16px; padding-bottom:40px; }
+        .section-label { font-size:13px; font-weight:500; color:var(--primary); padding:4px; margin-bottom:8px; }
+        .setting-card { background:var(--surface-alt); border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border); }
+        .setting-item { padding:14px 16px; display:flex; align-items:center; gap:12px; }
+        .setting-item+.setting-item { border-top:1px solid var(--border); }
+        .setting-item .si { font-size:22px; color:var(--on-surface-variant); }
+        .setting-item .sc { flex:1; }
+        .setting-item .st { font-size:15px; }
+        .setting-item .ss { font-size:12px; color:var(--on-surface-variant); margin-top:2px; }
+        .setting-item select { padding:6px 10px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:white; font-size:13px; color:var(--on-surface); }
+        .toggle { position:relative; width:48px; height:28px; min-width:48px; }
+        .toggle input { opacity:0; width:0; height:0; }
+        .toggle .slider { position:absolute; inset:0; background:var(--surface-container); border-radius:14px; cursor:pointer; transition:background 0.3s; }
+        .toggle .slider::before { content:''; position:absolute; width:22px; height:22px; border-radius:50%; background:white; top:3px; left:3px; transition:transform 0.3s; box-shadow:0 1px 3px rgba(0,0,0,0.2); }
+        .toggle input:checked+.slider { background:var(--primary); }
+        .toggle input:checked+.slider::before { transform:translateX(20px); }
+        .slider-row { display:flex; align-items:center; gap:12px; padding:8px 0; }
+        .slider-row .sv { font-size:13px; color:var(--primary); font-weight:600; min-width:32px; text-align:right; }
+        .slider-row input[type="range"] { flex:1; -webkit-appearance:none; height:4px; background:var(--surface-container); border-radius:2px; outline:none; }
+        .slider-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:var(--primary); cursor:pointer; }
+        .spacer { height:20px; }
+
+        /* Dialog */
+        .dialog-overlay { display:none; position:fixed; inset:0; background:rgba(20,20,19,0.4); z-index:100; align-items:center; justify-content:center; padding:24px; }
+        .dialog-overlay.show { display:flex; }
+        .dialog { background:white; border-radius:var(--radius-xl); padding:24px; width:100%; max-width:320px; }
+        .dialog h3 { font-family:var(--font-serif); font-size:18px; font-weight:500; margin-bottom:8px; }
+        .dialog p { font-size:14px; color:var(--on-surface-variant); margin-bottom:20px; line-height:1.6; }
+        .dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
+        .dialog-actions button { padding:8px 16px; border:none; border-radius:var(--radius-sm); font-size:14px; cursor:pointer; background:none; color:var(--on-surface); }
+        .dialog-actions .danger { color:var(--error); font-weight:600; }
+
+        /* Toast */
+        .toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--surface-deep); color:var(--on-dark); padding:10px 20px; border-radius:var(--radius-md); font-size:14px; z-index:200; opacity:0; transition:all 0.3s; pointer-events:none; white-space:nowrap; }
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+        /* FPS counter */
+        .fps-counter { position:absolute; top:max(12px, env(safe-area-inset-top)); right:70px; background:rgba(20,20,19,0.6); color:#4ADE80; font-size:10px; font-family:monospace; padding:2px 6px; border-radius:4px; z-index:2; }
+
+        /* Gesture sequence bar */
+        .gesture-seq { position:absolute; top:max(52px, calc(env(safe-area-inset-top) + 40px)); left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:2; }
+        .gesture-seq .seq-item { background:rgba(20,20,19,0.6); color:var(--on-dark); padding:4px 10px; border-radius:12px; font-size:13px; display:flex; align-items:center; gap:4px; white-space:nowrap; animation:seqIn 0.3s ease-out; }
+        .gesture-seq .seq-item.latest { background:rgba(201,100,66,0.7); }
+        @keyframes seqIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    </style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="page-home" class="page home-page active">
+    <div class="home-header">
+        <div>
+            <h1>手语翻译</h1>
+            <div class="subtitle">Sign Language Translator</div>
+        </div>
+        <button class="icon-btn" onclick="showPage('settings')">&#9881;</button>
+    </div>
+
+    <div class="start-card" onclick="openCamera()">
+        <div class="start-card-icon">&#128247;</div>
+        <h2>开始翻译</h2>
+        <p>打开摄像头，实时识别手势</p>
+    </div>
+
+    <div class="features-row">
+        <div class="feature-chip"><div class="fi">&#9889;</div><div class="fl">AI 识别</div></div>
+        <div class="feature-chip"><div class="fi">&#128266;</div><div class="fl">语音播报</div></div>
+        <div class="feature-chip"><div class="fi">&#128221;</div><div class="fl">字幕显示</div></div>
+    </div>
+
+    <div id="modelBanner" class="model-banner loading">
+        <div class="spinner"></div>
+        <div><span id="modelBannerText">正在加载 AI 模型...</span><div id="modelBannerDetail" class="banner-detail"></div></div>
+    </div>
+
+    <div class="section-title">手势说明</div>
+    <div id="gestureGuide" style="display:flex; flex-wrap:wrap; gap:8px;">
+        <!-- filled by JS -->
+    </div>
+
+    <div class="section-title"></div>
+    <div class="history-card" onclick="showPage('history')">
+        <div class="hi">&#128336;</div>
+        <div class="ht"><h3>识别历史</h3><p>查看之前的手势识别记录</p></div>
+        <div class="ha">&#8250;</div>
+    </div>
+
+    <div class="home-footer">将手势对准摄像头即可开始识别<br>支持 MediaPipe AI 实时手部追踪 &middot; v3.2</div>
+</div>
+
+<!-- CAMERA -->
+<div id="page-camera" class="page camera-page">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <canvas id="landmarkCanvas" class="landmark-canvas"></canvas>
+    <div class="gesture-label" id="gestureLabel"></div>
+    <div class="gesture-seq" id="gestureSeq"></div>
+
+    <div id="cameraStatus" class="camera-status">
+        <div class="status-spinner"></div>
+        <div class="status-text">正在初始化摄像头...</div>
+        <div class="status-sub" id="cameraSubText"></div>
+    </div>
+
+    <div class="camera-overlay">
+        <div class="camera-top-bar">
+            <button class="cam-btn" onclick="closeCamera()">&#8592;</button>
+            <div class="confidence-badge" id="confidenceBadge" style="display:none;">
+                <div class="confidence-dot" id="confDot"></div>
+                <span id="confText">0%</span>
+            </div>
+            <button class="cam-btn" onclick="flipCamera()">&#128260;</button>
+        </div>
+        <div class="fps-counter" id="fpsCounter" style="display:none;">-- FPS</div>
+        <div class="camera-bottom">
+            <div class="subtitle-box waiting" id="subtitleBox">
+                <div id="subtitleWaiting" style="display:none; align-items:center;"><span class="spinner"></span><span>等待手势...</span></div>
+                <span id="subtitleText"></span>
+            </div>
+            <div class="controls-row">
+                <button class="ctrl-btn tts-on" id="ttsBtn" onclick="toggleTts()">&#128266;</button>
+                <button class="main-btn" id="mainBtn" onclick="toggleRecording()">&#9654;</button>
+                <button class="ctrl-btn" onclick="showPage('history')">&#128336;</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY -->
+<div id="page-history" class="page history-page">
+    <div class="app-bar">
+        <button class="back-btn" onclick="showPage('home')">&#8592;</button>
+        <h1>识别历史</h1>
+        <button class="action-btn" id="clearHistoryBtn" onclick="showClearDialog()" style="display:none;">&#128465;</button>
+    </div>
+    <div class="history-list" id="historyList">
+        <div class="empty-state"><div class="ei">&#128336;</div><p>暂无识别记录</p><p class="sub">开始识别后，记录将显示在这里</p></div>
+    </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page settings-page">
+    <div class="app-bar">
+        <button class="back-btn" onclick="showPage('home')">&#8592;</button>
+        <h1>设置</h1>
+        <button class="action-btn" style="visibility:hidden;">&#128465;</button>
+    </div>
+    <div class="settings-body">
+        <div class="section-label">识别</div>
+        <div class="setting-card">
+            <div class="setting-item">
+                <span class="si">&#9729;</span>
+                <div class="sc"><div class="st">使用 GPU 加速</div><div class="ss">利用图形处理器加速识别（不支持时自动回退 CPU）</div></div>
+                <label class="toggle"><input type="checkbox" id="gpuToggle" checked onchange="saveSetting('gpu',this.checked)"><span class="slider"></span></label>
+            </div>
+            <div class="setting-item">
+                <span class="si">&#9999;</span>
+                <div class="sc"><div class="st">最大检测手数</div></div>
+                <select id="maxHandsSelect" onchange="saveSetting('maxHands',this.value)">
+                    <option value="1" selected>1 只手</option>
+                    <option value="2">2 只手</option>
+                </select>
+            </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="section-label">语音播报</div>
+        <div class="setting-card">
+            <div class="setting-item">
+                <span class="si">&#128266;</span>
+                <div class="sc"><div class="st">语音播报</div><div class="ss">识别结果自动朗读</div></div>
+                <label class="toggle"><input type="checkbox" id="ttsToggle" checked onchange="saveSetting('tts',this.checked);updateTtsBtn()"><span class="slider"></span></label>
+            </div>
+            <div class="setting-item" style="flex-direction:column;align-items:stretch;">
+                <div style="display:flex;align-items:center;gap:12px;"><span class="si">&#9889;</span><div class="st" style="flex:1;">语速</div><span class="sv" id="speedValue">1.0x</span></div>
+                <div class="slider-row" style="margin-left:34px;"><input type="range" id="speedSlider" min="0.5" max="2" step="0.1" value="1" oninput="saveSetting('speed',this.value);document.getElementById('speedValue').textContent=this.value+'x'"></div>
+            </div>
+            <div class="setting-item" style="flex-direction:column;align-items:stretch;">
+                <div style="display:flex;align-items:center;gap:12px;"><span class="si">&#127925;</span><div class="st" style="flex:1;">音调</div><span class="sv" id="pitchValue">1.0</span></div>
+                <div class="slider-row" style="margin-left:34px;"><input type="range" id="pitchSlider" min="0.5" max="2" step="0.1" value="1" oninput="saveSetting('pitch',this.value);document.getElementById('pitchValue').textContent=this.value"></div>
+            </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="section-label">诊断</div>
+        <div class="setting-card">
+            <div class="setting-item" id="diagItem" style="flex-direction:column;align-items:stretch;cursor:pointer;" onclick="runDiagnostics()">
+                <div style="display:flex;align-items:center;gap:12px;"><span class="si">&#128736;</span><div class="st" style="flex:1;">运行诊断</div><span style="color:var(--on-surface-tertiary);font-size:18px;">&#8250;</span></div>
+                <div id="diagResult" style="font-size:12px;color:var(--on-surface-variant);margin-top:8px;margin-left:34px;display:none;line-height:1.6;"></div>
+            </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="section-label">关于</div>
+        <div class="setting-card">
+            <div class="setting-item">
+                <span class="si">&#8505;</span>
+                <div class="sc"><div class="st">版本</div></div>
+                <span style="color:var(--on-surface-variant);font-size:14px;">3.2.0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CLEAR DIALOG -->
+<div class="dialog-overlay" id="clearDialog">
+    <div class="dialog">
+        <h3>清空历史</h3>
+        <p>确定要清空所有识别历史记录吗？</p>
+        <div class="dialog-actions">
+            <button onclick="hideDialog()">取消</button>
+            <button class="danger" onclick="clearHistory()">清空</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- MediaPipe Tasks Vision v0.10.18 (ES Module) -->
+<!-- vision_bundle.js was removed in newer MediaPipe versions -->
+<!-- Uses jsDelivr +esm for automatic ES Module conversion -->
+<script type="module">
+// ========== Constants ==========
+const MP_VERSION = '10.0';
+const MODEL_URL = './assets/gesture_recognizer.task';
+
+// ========== Dynamic Gesture Tracking ==========
+const DYNAMIC_HISTORY_SIZE = 20;
+const dynamicHistory = [];
+
+// ========== Training System ==========
+const TRAINING_STORAGE_KEY = 'gesture_templates';
+const PRACTICE_MAX_SAMPLES = 30;
+let practiceState = {
+    active: false,
+    word: '',
+    desc: '',
+    hand: '',
+    cat: '',
+    samples: [],
+    isCollecting: false,
+    stream: null,
+    collectTimer: null,
+    detectRAF: null,
+    lastCollectTime: 0
+};
+
+function getTrainedTemplates() {
+    try {
+        return JSON.parse(localStorage.getItem(TRAINING_STORAGE_KEY) || '[]');
+    } catch(e) { return []; }
+}
+
+function saveTrainedTemplates(templates) {
+    localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(templates));
+}
+
+function getTrainedWords() {
+    const templates = getTrainedTemplates();
+    return new Set(templates.map(t => t.word));
+}
+
+// Open practice page for a specific word
+window.openPractice = function(word, desc, hand, cat) {
+    practiceState = { active:false, word, desc, hand, cat, samples:[], isCollecting:false, stream:null, collectTimer:null, detectRAF:null, lastCollectTime:0 };
+    document.getElementById('practiceTitle').textContent = '练习：' + word;
+    document.getElementById('practiceWordName').textContent = word;
+    document.getElementById('practiceWordDesc').textContent = desc;
+    document.getElementById('practiceWordHand').innerHTML = '&#9995; <span>' + hand + '</span>';
+    document.getElementById('practiceHintWord').textContent = word;
+    // Reset UI state
+    resetPracticeUI();
+    showPage('practice');
+};
+
+function resetPracticeUI() {
+    // Clear safety timeout if exists
+    if (practiceState.collectTimeout) { clearTimeout(practiceState.collectTimeout); practiceState.collectTimeout = null; }
+    document.getElementById('practiceCamOverlay').style.display = '';
+    document.getElementById('practiceHint').style.display = 'none';
+    document.getElementById('practiceFrameCount').style.display = 'none';
+    document.getElementById('practiceProgress').style.display = 'none';
+    document.getElementById('practiceActions1').style.display = '';
+    document.getElementById('practiceActions2').style.display = 'none';
+    document.getElementById('practiceActions3').style.display = 'none';
+    updatePracticeSteps(1);
+    practiceState.samples = [];
+    practiceState.isCollecting = false;
+    // Reset start button state (critical: button may be disabled from previous session)
+    const startBtn = document.getElementById('practiceStartBtn');
+    if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.textContent = '🎯 开始采集';
+    }
+    // Reset progress label color/weight
+    const progLabel = document.getElementById('practiceProgressLabel');
+    if (progLabel) {
+        progLabel.style.color = '';
+        progLabel.style.fontWeight = '';
+    }
+    // 清理摄像头 stream 和检测循环（避免重复打开摄像头）
+    if (practiceState.detectRAF) { cancelAnimationFrame(practiceState.detectRAF); practiceState.detectRAF = null; }
+    if (practiceState.stream) {
+        practiceState.stream.getTracks().forEach(function(t) { t.stop(); });
+        practiceState.stream = null;
+        var video = document.getElementById('practiceVideo');
+        if (video) video.srcObject = null;
+        var canvas = document.getElementById('practiceCanvas');
+        if (canvas) { var ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    }
+    updatePracticeRing(0);
+}
+
+function updatePracticeSteps(step) {
+    for (let i = 1; i <= 3; i++) {
+        const dot = document.getElementById('step' + i);
+        dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+    }
+    const labels = ['第 1 步：开启摄像头', '第 2 步：开始采集手势', '第 3 步：保存训练模板'];
+    document.getElementById('practiceStepLabel').textContent = labels[step - 1] || '';
+}
+
+function updatePracticeRing(ratio) {
+    const pct = Math.round(ratio * 100);
+    const circumference = 2 * Math.PI * 42; // ~264
+    const offset = circumference * (1 - ratio);
+    document.getElementById('practiceRingFill').setAttribute('stroke-dashoffset', offset);
+    document.getElementById('practiceRingText').textContent = pct + '%';
+}
+
+// Start camera for practice
+window.startPracticeCamera = async function() {
+    try {
+        const video = document.getElementById('practiceVideo');
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
+        });
+        practiceState.stream = stream;
+        video.srcObject = stream;
+        video.className = 'mirrored';
+        video.onloadedmetadata = () => {
+            video.play();
+            document.getElementById('practiceCamOverlay').style.display = 'none';
+            document.getElementById('practiceHint').style.display = '';
+            // Resize canvas
+            const canvas = document.getElementById('practiceCanvas');
+            const area = document.getElementById('practiceCamArea');
+            canvas.width = area.clientWidth;
+            canvas.height = area.clientHeight;
+        };
+        // Switch to step 2
+        document.getElementById('practiceActions1').style.display = 'none';
+        document.getElementById('practiceActions2').style.display = '';
+        updatePracticeSteps(2);
+        // Start detection loop for visual feedback
+        startPracticeDetection();
+    } catch (err) {
+        showToast('摄像头访问失败: ' + err.message);
+    }
+};
+
+function startPracticeDetection() {
+    const video = document.getElementById('practiceVideo');
+    const canvas = document.getElementById('practiceCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let _lastDetTime = 0;
+    const _detInterval = 80; // Throttle to ~80ms for better performance
+
+    function detect() {
+        if (!practiceState.stream) { practiceState.detectRAF = requestAnimationFrame(detect); return; }
+
+        const now = performance.now();
+        // Throttle: only run recognition every _detInterval ms
+        if (now - _lastDetTime < _detInterval) {
+            practiceState.detectRAF = requestAnimationFrame(detect);
+            return;
+        }
+        _lastDetTime = now;
+
+        if (gestureRecognizer && modelReady && video.readyState >= 2) {
+            try {
+                const ts = now;
+                const results = gestureRecognizer.recognizeForVideo(video, ts);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                if (results.landmarks && results.landmarks.length > 0) {
+                    // Draw landmarks (reuse existing drawHandLandmarks with canvas)
+                    const handColors = [
+                        { line:'rgba(201,100,66,0.8)', joint:'rgba(201,100,66,1)', circle:'rgba(255,255,255,0.9)' },
+                        { line:'rgba(56,152,236,0.8)', joint:'rgba(56,152,236,1)', circle:'rgba(255,255,255,0.9)' }
+                    ];
+                    // object-fit:cover 坐标映射 + 前置摄像头镜像
+                    const pvw = video.videoWidth || 1;
+                    const pvh = video.videoHeight || 1;
+                    const pContAspect = canvas.width / canvas.height;
+                    const pVidAspect = pvw / pvh;
+                    let psx, psy, psw, psh;
+                    if (pVidAspect > pContAspect) { psh = pvh; psw = pvh * pContAspect; psx = (pvw - psw) / 2; psy = 0; }
+                    else { psw = pvw; psh = pvw / pContAspect; psx = 0; psy = (pvh - psh) / 2; }
+                    function pMapX(lx) { let x = 1 - lx; return ((x * pvw - psx) / psw) * canvas.width; }
+                    function pMapY(ly) { return ((ly * pvh - psy) / psh) * canvas.height; }
+
+                    for (let h = 0; h < results.landmarks.length; h++) {
+                        const lm = results.landmarks[h];
+                        const color = handColors[h % 2];
+                        // Draw connections
+                        const connections = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+                        ctx.strokeStyle = color.line;
+                        ctx.lineWidth = 2;
+                        for (const [a,b] of connections) {
+                            ctx.beginPath();
+                            ctx.moveTo(pMapX(lm[a].x), pMapY(lm[a].y));
+                            ctx.lineTo(pMapX(lm[b].x), pMapY(lm[b].y));
+                            ctx.stroke();
+                        }
+                        // Draw joints
+                        for (let j = 0; j < lm.length; j++) {
+                            ctx.beginPath();
+                            ctx.arc(pMapX(lm[j].x), pMapY(lm[j].y), j === 0 ? 5 : 3, 0, Math.PI * 2);
+                            ctx.fillStyle = color.joint;
+                            ctx.fill();
+                            ctx.strokeStyle = color.circle;
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Collect sample if in collecting mode
+                    if (practiceState.isCollecting && practiceState.samples.length < PRACTICE_MAX_SAMPLES) {
+                        const elapsed = now - practiceState.lastCollectTime;
+                        if (elapsed >= 300) { // Collect every 300ms (more samples for better accuracy)
+                            practiceState.lastCollectTime = now;
+                            // Use the first detected hand
+                            const mainHand = results.landmarks[0];
+                            const handedness = results.handednesses && results.handednesses[0] && results.handednesses[0][0]
+                                ? results.handednesses[0][0].displayName : 'Right';
+                            const fingerStates = analyzeFingerStates(mainHand);
+                            // Store normalized landmarks (relative to wrist) - extract numeric values only
+                            const wrist = mainHand[0];
+                            const relLandmarks = mainHand.map(lm => ({
+                                x: lm.x - wrist.x,
+                                y: lm.y - wrist.y,
+                                z: lm.z - wrist.z
+                            }));
+                            // Extract pure numeric finger values (no getter properties)
+                            const numericFS = {
+                                thumb: typeof fingerStates.thumb === 'number' ? fingerStates.thumb : (fingerStates.thumb ? 1 : 0),
+                                index: typeof fingerStates.index === 'number' ? fingerStates.index : (fingerStates.index ? 1 : 0),
+                                middle: typeof fingerStates.middle === 'number' ? fingerStates.middle : (fingerStates.middle ? 1 : 0),
+                                ring: typeof fingerStates.ring === 'number' ? fingerStates.ring : (fingerStates.ring ? 1 : 0),
+                                pinky: typeof fingerStates.pinky === 'number' ? fingerStates.pinky : (fingerStates.pinky ? 1 : 0)
+                            };
+                            practiceState.samples.push({
+                                fingerStates: numericFS,
+                                handedness,
+                                relLandmarks,
+                                timestamp: now
+                            });
+                            const count = practiceState.samples.length;
+                            document.getElementById('practiceFrameCount').textContent = count + ' / ' + PRACTICE_MAX_SAMPLES;
+                            updatePracticeRing(count / PRACTICE_MAX_SAMPLES);
+
+                            if (count >= PRACTICE_MAX_SAMPLES) {
+                                finishCollecting();
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Practice detection error:', e);
+            }
+        }
+        practiceState.detectRAF = requestAnimationFrame(detect);
+    }
+    detect();
+}
+
+// Start collecting samples
+window.startCollecting = function() {
+    if (!gestureRecognizer || !modelReady) {
+        showToast('AI 模型尚未就绪，请稍候');
+        return;
+    }
+    practiceState.isCollecting = true;
+    practiceState.samples = [];
+    practiceState.lastCollectTime = 0;
+    document.getElementById('practiceFrameCount').style.display = '';
+    document.getElementById('practiceFrameCount').textContent = '0 / ' + PRACTICE_MAX_SAMPLES;
+    document.getElementById('practiceProgress').style.display = '';
+    document.getElementById('practiceProgressLabel').textContent = '正在采集手势数据...';
+    document.getElementById('practiceStartBtn').disabled = true;
+    document.getElementById('practiceStartBtn').textContent = '⏧ 采集中...';
+    updatePracticeRing(0);
+    showToast('请保持手势不动，正在采集...');
+    // Safety timeout: auto-stop after 20 seconds to prevent hanging
+    practiceState.collectTimeout = setTimeout(() => {
+        if (practiceState.isCollecting) {
+            practiceState.isCollecting = false;
+            document.getElementById('practiceStartBtn').disabled = false;
+            document.getElementById('practiceStartBtn').textContent = '🎯 开始采集';
+            document.getElementById('practiceProgressLabel').textContent = '采集超时，请重试（确保手部在摄像头前）';
+            document.getElementById('practiceProgressLabel').style.color = 'var(--warning)';
+            showToast('⚠️ 采集超时，请检查手部是否在摄像头前');
+        }
+    }, 20000);
+};
+
+function finishCollecting() {
+    practiceState.isCollecting = false;
+    // Clear safety timeout
+    if (practiceState.collectTimeout) { clearTimeout(practiceState.collectTimeout); practiceState.collectTimeout = null; }
+    document.getElementById('practiceHint').style.display = 'none';
+    document.getElementById('practiceProgressLabel').textContent = '采集完成！共 ' + practiceState.samples.length + ' 帧';
+    document.getElementById('practiceProgressLabel').style.color = 'var(--success)';
+    document.getElementById('practiceProgressLabel').style.fontWeight = '600';
+    // Switch to step 3
+    document.getElementById('practiceActions2').style.display = 'none';
+    document.getElementById('practiceActions3').style.display = '';
+    updatePracticeSteps(3);
+    showToast('采集完成！点击保存以训练 AI');
+}
+
+// Save practice template
+window.savePracticeTemplate = function() {
+    if (practiceState.samples.length < 5) {
+        showToast('采集帧数不足，至少需要 5 帧');
+        return;
+    }
+    // Compute average template from samples
+    const n = practiceState.samples.length;
+    // Average finger states: use mean confidence (float 0~1), not boolean majority vote
+    const fingerSums = { thumb:0, index:0, middle:0, ring:0, pinky:0 };
+    const avgRelLandmarks = Array.from({length:21}, () => ({x:0, y:0, z:0}));
+    let handVotes = {};
+
+    for (const sample of practiceState.samples) {
+        // Use numeric confidence values (0~1), avoid getter properties
+        const fs = sample.fingerStates;
+        fingerSums.thumb += (typeof fs.thumb === 'number' ? fs.thumb : (fs.thumb ? 1 : 0));
+        fingerSums.index += (typeof fs.index === 'number' ? fs.index : (fs.index ? 1 : 0));
+        fingerSums.middle += (typeof fs.middle === 'number' ? fs.middle : (fs.middle ? 1 : 0));
+        fingerSums.ring += (typeof fs.ring === 'number' ? fs.ring : (fs.ring ? 1 : 0));
+        fingerSums.pinky += (typeof fs.pinky === 'number' ? fs.pinky : (fs.pinky ? 1 : 0));
+        handVotes[sample.handedness] = (handVotes[sample.handedness] || 0) + 1;
+        for (let i = 0; i < 21; i++) {
+            avgRelLandmarks[i].x += sample.relLandmarks[i].x / n;
+            avgRelLandmarks[i].y += sample.relLandmarks[i].y / n;
+            avgRelLandmarks[i].z += sample.relLandmarks[i].z / n;
+        }
+    }
+
+    // Store float confidence (0~1) for better matching precision
+    const avgFingerStates = {};
+    for (const [k,v] of Object.entries(fingerSums)) {
+        avgFingerStates[k] = Math.round((v / n) * 100) / 100; // 2 decimal places
+    }
+
+    // Determine dominant hand
+    let domHand = 'Right';
+    let maxVotes = 0;
+    for (const [h, v] of Object.entries(handVotes)) {
+        if (v > maxVotes) { maxVotes = v; domHand = h; }
+    }
+
+    const template = {
+        word: practiceState.word,
+        desc: practiceState.desc,
+        hand: practiceState.hand,
+        cat: practiceState.cat,
+        avgFingerStates,
+        avgRelLandmarks,
+        dominantHand: domHand,
+        sampleCount: n,
+        createdAt: new Date().toISOString()
+    };
+
+    // Save to localStorage (update if exists, add if new)
+    const templates = getTrainedTemplates();
+    const existingIdx = templates.findIndex(t => t.word === template.word);
+    if (existingIdx >= 0) {
+        templates[existingIdx] = template;
+    } else {
+        templates.push(template);
+    }
+    saveTrainedTemplates(templates);
+
+    showToast('&#9989; 模板已保存！AI 已学会「' + practiceState.word + '」的手势');
+    // Reset for potential re-practice
+    setTimeout(() => {
+        resetPracticeUI();
+    }, 1500);
+};
+
+// Reset practice session
+window.resetPractice = function() {
+    practiceState.samples = [];
+    practiceState.isCollecting = false;
+    document.getElementById('practiceProgress').style.display = '';
+    document.getElementById('practiceProgressLabel').textContent = '准备开始采集';
+    document.getElementById('practiceProgressLabel').style.color = '';
+    document.getElementById('practiceProgressLabel').style.fontWeight = '';
+    document.getElementById('practiceFrameCount').textContent = '0 / ' + PRACTICE_MAX_SAMPLES;
+    document.getElementById('practiceFrameCount').style.display = '';
+    document.getElementById('practiceHint').style.display = '';
+    document.getElementById('practiceActions3').style.display = 'none';
+    document.getElementById('practiceActions2').style.display = '';
+    document.getElementById('practiceStartBtn').disabled = false;
+    document.getElementById('practiceStartBtn').textContent = '🎯 开始采集';
+    updatePracticeRing(0);
+    updatePracticeSteps(2);
+};
+
+// Stop practice and cleanup
+window.stopPractice = function() {
+    practiceState.isCollecting = false;
+    if (practiceState.detectRAF) { cancelAnimationFrame(practiceState.detectRAF); practiceState.detectRAF = null; }
+    if (practiceState.stream) { practiceState.stream.getTracks().forEach(t => t.stop()); practiceState.stream = null; }
+    const video = document.getElementById('practiceVideo');
+    if (video) { video.srcObject = null; }
+    const canvas = document.getElementById('practiceCanvas');
+    if (canvas) { const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+};
+
+// ===== Category Emoji Lookup (shared by all functions) =====
+function getCatEmoji(cat) {
+    var m = {'数字':'\uD83D\uDD22','字母':'\uD83D\uDD24','人称代词':'\uD83D\uDC65','问候礼貌':'\uD83D\uDC4B','是非否定':'\u2705','情感状态':'\u2764\uFE0F','家庭成员':'\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67','动作动词':'\uD83C\uDFC3','颜色':'\uD83C\uDFA8','食物饮料':'\uD83C\uDF7D\uFE0F','交通出行':'\uD83D\uDE97','自然天气':'\uD83C\uDF24\uFE0F','身体部位':'\uD83E\uDEE0','医疗健康':'\uD83C\uDFE5','职业工作':'\uD83D\uDCBC','地点场所':'\uD83D\uDCCD','动物':'\uD83D\uDC3E','学科教育':'\uD83D\uDCDA','方位':'\uD83D\uDDFA\uFE0F','疑问词':'\u2753','时间词':'\uD83D\uDD50','形容词':'\u2B50','常用场景':'\uD83D\uDCCB','词语':'\uD83D\uDCAC','服饰穿搭':'\uD83D\uDC54','体育运动':'\u26BD','数字单位':'\uD83D\uDD22','社会交往':'\uD83E\uDD1D','科技网络':'\uD83D\uDCBB','家居生活':'\uD83C\uDFE0','宗教文化':'\uD83C\uDFEE','法律政治':'\u2696\uFE0F'};
+    return m[cat] || '\uD83D\uDCAC';
+}
+
+// ===== Template Matching (highest priority in recognition pipeline) =====
+// v10.1: 旋转/尺度归一化 + 优化的权重分配
+function matchTrainedTemplates(handsData) {
+    const templates = getTrainedTemplates();
+    if (templates.length === 0 || handsData.length === 0) return null;
+
+    let bestMatch = null;
+    let bestScore = 0;
+    const fingers = ['thumb', 'index', 'middle', 'ring', 'pinky'];
+
+    for (const tmpl of templates) {
+        if (!tmpl.avgRelLandmarks || !tmpl.avgFingerStates) continue;
+
+        for (const hand of handsData) {
+            const fs = hand.fingerStates;
+            const lm = hand.lm;
+            if (!lm || !lm[0]) continue;
+
+            // === 1. 手指状态匹配（权重60%——最可靠的识别信号） ===
+            let fingerSimilarity = 0;
+            for (const f of fingers) {
+                const tv = tmpl.avgFingerStates[f];
+                let cv = fs[f];
+                if (typeof cv !== 'number') cv = cv ? 1 : 0;
+                if (typeof tv === 'boolean') {
+                    fingerSimilarity += ((cv > 0.5) === tv) ? 1 : 0;
+                } else {
+                    fingerSimilarity += 1 - Math.abs(cv - (tv || 0));
+                }
+            }
+            const fingerScore = fingerSimilarity / 5;
+
+            // === 2. 手势形状匹配（权重40%） ===
+            // 2a. 计算参考尺度（掌心到中指MCP距离）用于归一化
+            const wrist = lm[0];
+            const middleMcp = lm[9];
+            const curScale = Math.sqrt(
+                Math.pow(middleMcp.x - wrist.x, 2) +
+                Math.pow(middleMcp.y - wrist.y, 2) +
+                Math.pow((middleMcp.z || 0) - (wrist.z || 0), 2)
+            ) + 0.001;
+
+            // 从模板中也计算相同的参考尺度
+            const tmplWrist = tmpl.avgRelLandmarks[0];
+            const tmplMiddleMcp = tmpl.avgRelLandmarks[9];
+            const tmplScale = Math.sqrt(
+                Math.pow(tmplMiddleMcp.x - tmplWrist.x, 2) +
+                Math.pow(tmplMiddleMcp.y - tmplWrist.y, 2) +
+                Math.pow((tmplMiddleMcp.z || 0) - (tmplWrist.z || 0), 2)
+            ) + 0.001;
+
+            const scaleFactor = curScale / tmplScale;
+
+            // 2b. 计算归一化后的形状距离
+            let totalShapeDist = 0;
+            let validCount = 0;
+            // 指尖权重更高（形态变化最明显的点）
+            const tipIndices = [4, 8, 12, 16, 20]; // 五个指尖
+
+            for (let i = 1; i < 21; i++) { // 跳过手腕(index 0)
+                if (!lm[i] || !tmpl.avgRelLandmarks[i]) continue;
+                const relX = (lm[i].x - wrist.x) / scaleFactor;
+                const relY = (lm[i].y - wrist.y) / scaleFactor;
+                const relZ = ((lm[i].z || 0) - (wrist.z || 0)) / scaleFactor;
+                const dx = relX - tmpl.avgRelLandmarks[i].x;
+                const dy = relY - tmpl.avgRelLandmarks[i].y;
+                const dz = relZ - (tmpl.avgRelLandmarks[i].z || 0);
+                const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                // 指尖权重 1.5x，其他 1.0x
+                const w = tipIndices.includes(i) ? 1.5 : 1.0;
+                totalShapeDist += dist * w;
+                validCount += w;
+            }
+            const avgShapeDist = validCount > 0 ? totalShapeDist / validCount : 1;
+
+            // 2c. 形状评分（更宽松的阈值曲线）
+            let shapeScore;
+            if (avgShapeDist < 0.03) shapeScore = 0.95;
+            else if (avgShapeDist < 0.06) shapeScore = 0.88;
+            else if (avgShapeDist < 0.10) shapeScore = 0.75;
+            else if (avgShapeDist < 0.15) shapeScore = 0.60;
+            else if (avgShapeDist < 0.22) shapeScore = 0.40;
+            else shapeScore = Math.max(0, 0.40 - (avgShapeDist - 0.22) * 1.5);
+
+            // === 3. 综合评分 ===
+            // 手指状态60% + 形状40%
+            const combinedScore = fingerScore * 0.60 + shapeScore * 0.40;
+
+            // 4. 阈值：55分（更宽松，减少漏匹配）
+            if (combinedScore > bestScore && combinedScore >= 0.55) {
+                bestScore = combinedScore;
+                const catEmoji = getCatEmoji(tmpl.cat);
+                bestMatch = { zh: tmpl.word, emoji: catEmoji, score: combinedScore, cat: tmpl.cat || '词语', isTrained: true };
+            }
+        }
+    }
+    return bestMatch;
+}
+
+// ===== Training Management =====
+function renderTrainingList() {
+    const templates = getTrainedTemplates();
+    const list = document.getElementById('trainingList');
+
+    if (templates.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="ei">&#127891;</div><p>还没有训练记录</p><p class="sub">去词典中选择词条开始练习吧</p></div>';
+        return;
+    }
+
+    // Sort by creation date (newest first)
+    const sorted = [...templates].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    let html = `<div class="section-label" style="padding-left:4px;">已训练 ${templates.length} 个手势</div>`;
+
+    for (const t of sorted) {
+        const catEmoji = getCatEmoji(t.cat);
+        const date = new Date(t.createdAt);
+        const dateStr = date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+        html += `<div class="training-item animate-fadeIn">
+            <div class="ti-icon trained">${catEmoji}</div>
+            <div class="ti-body">
+                <div class="ti-name">${t.word}</div>
+                <div class="ti-meta">${t.sampleCount} 帧样本 &middot; ${t.dominantHand || '-'} &middot; ${dateStr}</div>
+            </div>
+            <div class="ti-actions">
+                <button class="ti-btn retrain" onclick="retrainWord('${t.word.replace(/'/g, "\\'")}')" title="重新训练">&#128260;</button>
+                <button class="ti-btn delete" onclick="deleteTemplate('${t.word.replace(/'/g, "\\'")}')" title="删除">&#128465;</button>
+            </div>
+        </div>`;
+    }
+    list.innerHTML = html;
+}
+
+window.retrainWord = function(word) {
+    const templates = getTrainedTemplates();
+    const tmpl = templates.find(t => t.word === word);
+    if (tmpl) {
+        openPractice(tmpl.word, tmpl.desc, tmpl.hand, tmpl.cat);
+    }
+};
+
+window.deleteTemplate = function(word) {
+    let templates = getTrainedTemplates();
+    templates = templates.filter(t => t.word !== word);
+    saveTrainedTemplates(templates);
+    renderTrainingList();
+    showToast('已删除「' + word + '」的训练数据');
+};
+
+// Export training data as JSON
+window.exportTrainingData = function() {
+    const templates = getTrainedTemplates();
+    if (templates.length === 0) {
+        showToast('没有可导出的训练数据');
+        return;
+    }
+    const blob = new Blob([JSON.stringify(templates, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gesture_training_' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('训练数据已导出');
+};
+
+// Import training data from JSON file
+window.importTrainingData = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            const existing = getTrainedTemplates();
+            let addedCount = 0;
+            let updatedCount = 0;
+            for (const tmpl of imported) {
+                if (!tmpl.word || !tmpl.avgFingerStates || !tmpl.avgRelLandmarks) continue;
+                const idx = existing.findIndex(t => t.word === tmpl.word);
+                if (idx >= 0) { existing[idx] = tmpl; updatedCount++; }
+                else { existing.push(tmpl); addedCount++; }
+            }
+            saveTrainedTemplates(existing);
+            renderTrainingList();
+            showToast(`导入成功！新增 ${addedCount} 个，更新 ${updatedCount} 个`);
+        } catch (err) {
+            showToast('导入失败：文件格式不正确');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+};
+
+// ========== Gesture Definitions (AI 可识别) ==========
+const GESTURE_MAP = {
+    'None':        { zh: '无手势',  emoji: '🤷', desc: '未检测到手势' },
+    'Closed_Fist': { zh: '握拳',    emoji: '✊', desc: '中国手语：数字"0"、否定/没有' },
+    'Open_Palm':   { zh: '张开手掌', emoji: '🖐', desc: '中国手语：数字"5"、停/不要' },
+    'Pointing_Up': { zh: '指向上方', emoji: '☝️', desc: '中国手语：数字"1"、你/他' },
+    'Thumb_Up':    { zh: '点赞/好',  emoji: '👍', desc: '中国手语：好/赞同/可以' },
+    'Thumb_Down':  { zh: '不好/差',  emoji: '👎', desc: '中国手语：不好/反对/不行' },
+    'Victory':     { zh: '胜利/二',  emoji: '✌️', desc: '中国手语：数字"2"、友好' },
+    'ILoveYou':    { zh: '我爱你',   emoji: '🤟', desc: '中国手语：我爱你' },
+};
+
+// ========== 中国通用手语词典 ==========
+const CHINESE_SIGN_DICT = [
+    // ---- 数字 (0-10) ----
+    { cat: '数字', zh: '0（零）', desc: '五指弯曲握拳', hand: '右手' },
+    { cat: '数字', zh: '1（一）', desc: '食指伸直，其余四指弯曲握拳', hand: '右手' },
+    { cat: '数字', zh: '2（二）', desc: '食指和中指伸直呈V形，其余弯曲', hand: '右手' },
+    { cat: '数字', zh: '3（三）', desc: '食指、中指、无名指伸直，拇指和小指弯曲', hand: '右手' },
+    { cat: '数字', zh: '4（四）', desc: '食指、中指、无名指、小指伸直，拇指弯曲', hand: '右手' },
+    { cat: '数字', zh: '5（五）', desc: '五指全部伸直张开', hand: '右手' },
+    { cat: '数字', zh: '6（六）', desc: '拇指和小指伸直，中间三指弯曲', hand: '右手' },
+    { cat: '数字', zh: '7（七）', desc: '拇指、食指、中指伸直，无名指和小指弯曲', hand: '右手' },
+    { cat: '数字', zh: '8（八）', desc: '拇指和食指伸直呈L形，其余弯曲', hand: '右手' },
+    { cat: '数字', zh: '9（九）', desc: '拇指+食指+中指+无名指伸直，小指弯曲', hand: '右手' },
+    { cat: '数字', zh: '10（十）', desc: '食指和中指交叉或竖起握拳摇动', hand: '右手' },
+    // ---- 字母 (A-Z) ----
+    { cat: '字母', zh: 'A', desc: '握拳，拇指侧伸', hand: '右手' },
+    { cat: '字母', zh: 'B', desc: '四指并拢伸直，拇指弯曲贴于掌心', hand: '右手' },
+    { cat: '字母', zh: 'C', desc: '五指弯曲呈半圆形', hand: '右手' },
+    { cat: '字母', zh: 'D', desc: '食指向上伸直，其余弯曲拇指贴食指', hand: '右手' },
+    { cat: '字母', zh: 'E', desc: '四指弯曲包住拇指', hand: '右手' },
+    { cat: '字母', zh: 'F', desc: '拇指和食指圈成O，其余三指伸直', hand: '右手' },
+    { cat: '字母', zh: 'G', desc: '食指和拇指侧伸呈┓形，其余弯曲', hand: '右手' },
+    { cat: '字母', zh: 'H', desc: '食指和中指并拢侧伸，其余弯曲', hand: '右手' },
+    { cat: '字母', zh: 'I', desc: '小指伸直，其余弯曲握拳', hand: '右手' },
+    { cat: '字母', zh: 'J', desc: '小指伸直向下画J形，其余弯曲', hand: '右手' },
+    { cat: '字母', zh: 'K', desc: '食指和中指伸直分开放于拇指上方', hand: '右手' },
+    { cat: '字母', zh: 'L', desc: '拇指和食指伸直呈L形，其余弯曲', hand: '右手' },
+    { cat: '字母', zh: 'M', desc: '三指（食中无）覆盖拇指', hand: '右手' },
+    { cat: '字母', zh: 'N', desc: '食指和中指覆盖拇指', hand: '右手' },
+    { cat: '字母', zh: 'O', desc: '五指尖捏合呈圆形', hand: '右手' },
+    { cat: '字母', zh: 'P', desc: '类似K，但指尖朝下', hand: '右手' },
+    { cat: '字母', zh: 'Q', desc: '拇指和食指向下伸，其余握拳', hand: '右手' },
+    { cat: '字母', zh: 'R', desc: '食指和中指交叉伸直，其余弯曲', hand: '右手' },
+    { cat: '字母', zh: 'S', desc: '握拳，拇指压在弯曲的四指上', hand: '右手' },
+    { cat: '字母', zh: 'T', desc: '拇指夹在食指和中指之间', hand: '右手' },
+    { cat: '字母', zh: 'U', desc: '食指和中指并拢伸直向上', hand: '右手' },
+    { cat: '字母', zh: 'V', desc: '食指和中指张开伸直呈V形', hand: '右手' },
+    { cat: '字母', zh: 'W', desc: '食指、中指、无名指张开伸直', hand: '右手' },
+    { cat: '字母', zh: 'X', desc: '食指弯曲上翘，其余握拳', hand: '右手' },
+    { cat: '字母', zh: 'Y', desc: '拇指和小指伸直张开', hand: '右手' },
+    { cat: '字母', zh: 'Z', desc: '食指伸出画Z字形', hand: '右手' },
+    // ---- 人称代词 ----
+    { cat: '人称代词', zh: '我', desc: '右手食指指向自己胸前', hand: '右手' },
+    { cat: '人称代词', zh: '你', desc: '右手食指指向对方', hand: '右手' },
+    { cat: '人称代词', zh: '他/她', desc: '右手食指指向第三方方向', hand: '右手' },
+    { cat: '人称代词', zh: '我们', desc: '右手食指向自己，然后在胸前画半圆', hand: '右手' },
+    { cat: '人称代词', zh: '你们', desc: '右手食指指向对方，然后水平移动', hand: '右手' },
+    { cat: '人称代词', zh: '他们', desc: '右手食指指向侧方，然后水平移动', hand: '右手' },
+    { cat: '人称代词', zh: '自己', desc: '右手拇指指向自己', hand: '右手' },
+    { cat: '人称代词', zh: '大家', desc: '右手食指在空中画弧，向所有人指', hand: '右手' },
+    // ---- 问候与礼貌 ----
+    { cat: '问候礼貌', zh: '你好', desc: '右手伸出，食指中指并拢向前方伸出点头致意（动态：向上挥动）', hand: '右手' },
+    { cat: '问候礼貌', zh: '谢谢', desc: '右手掌心朝前，从嘴唇向前推出', hand: '右手' },
+    { cat: '问候礼貌', zh: '对不起', desc: '右手握拳放在胸前，向左右摩擦', hand: '右手' },
+    { cat: '问候礼貌', zh: '没关系', desc: '右手掌心向左在胸前摆动', hand: '右手' },
+    { cat: '问候礼貌', zh: '再见', desc: '右手张开掌心朝前，左右摆动（动态识别）', hand: '右手' },
+    { cat: '问候礼貌', zh: '请', desc: '双手掌心向上在胸前平推', hand: '双手' },
+    { cat: '问候礼貌', zh: '欢迎', desc: '双手掌心向上，向内收拢做迎接姿势', hand: '双手' },
+    { cat: '问候礼貌', zh: '不客气', desc: '右手食指中指伸直，左右轻摇', hand: '右手' },
+    { cat: '问候礼貌', zh: '早上好', desc: '右手掌心向上从右下方向左上方弧形移动', hand: '右手' },
+    { cat: '问候礼貌', zh: '晚上好', desc: '右手掌心向下，从右上方向左下方弧形移动', hand: '右手' },
+    { cat: '问候礼貌', zh: '辛苦了', desc: '双手握拳在胸前轻轻互碰', hand: '双手' },
+    { cat: '问候礼貌', zh: '初次见面', desc: '双手掌心相对在胸前，向前推出', hand: '双手' },
+    // ---- 是非否定 ----
+    { cat: '是非否定', zh: '是/对', desc: '右手食指中指并拢向下点（动态识别）', hand: '右手' },
+    { cat: '是非否定', zh: '不/不是', desc: '右手食指中指伸直，从嘴边向外推', hand: '右手' },
+    { cat: '是非否定', zh: '好/可以', desc: '右手竖起拇指', hand: '右手' },
+    { cat: '是非否定', zh: '不好/不行', desc: '右手握拳，拇指朝下', hand: '右手' },
+    { cat: '是非否定', zh: '有', desc: '右手握拳大拇指向上', hand: '右手' },
+    { cat: '是非否定', zh: '没有', desc: '双手掌心向外摆动', hand: '双手' },
+    { cat: '是非否定', zh: '知道', desc: '右手食指在太阳穴点一下然后竖起', hand: '右手' },
+    { cat: '是非否定', zh: '不知道', desc: '双手掌心向上摊开，左右摇晃', hand: '双手' },
+    { cat: '是非否定', zh: '懂/明白', desc: '右手食指在额头前弹起', hand: '右手' },
+    { cat: '是非否定', zh: '不懂', desc: '右手食指在额头前左右摇晃', hand: '右手' },
+    { cat: '是非否定', zh: '正确', desc: '右手食指向上，点一点', hand: '右手' },
+    { cat: '是非否定', zh: '错误', desc: '右手食指和中指交叉，表示错误', hand: '右手' },
+    // ---- 情感状态 ----
+    { cat: '情感状态', zh: '爱', desc: '双手交叉抱在胸前（双手组合识别）', hand: '双手' },
+    { cat: '情感状态', zh: '高兴/快乐', desc: '双手V字（双手组合识别）', hand: '双手' },
+    { cat: '情感状态', zh: '伤心/难过', desc: '双手掌心向内，在胸前向下拖', hand: '双手' },
+    { cat: '情感状态', zh: '生气/愤怒', desc: '双手握拳在胸前交叉（双手加油组合）', hand: '双手' },
+    { cat: '情感状态', zh: '累/疲惫', desc: '双手垂落，身体略向前倾', hand: '双手' },
+    { cat: '情感状态', zh: '饿', desc: '右手握拳在腹部画圆', hand: '右手' },
+    { cat: '情感状态', zh: '渴', desc: '右手食指指向喉咙', hand: '右手' },
+    { cat: '情感状态', zh: '害怕/恐惧', desc: '双手在胸前抖动，做颤抖状', hand: '双手' },
+    { cat: '情感状态', zh: '担心', desc: '右手掌心向内，在胸前来回移动', hand: '右手' },
+    { cat: '情感状态', zh: '兴奋', desc: '双手五指张开，向上弹起', hand: '双手' },
+    { cat: '情感状态', zh: '无聊', desc: '右手食指在脸颊轻戳', hand: '右手' },
+    { cat: '情感状态', zh: '惊讶', desc: '双手张开放在脸两侧', hand: '双手' },
+    // ---- 家庭成员 ----
+    { cat: '家庭成员', zh: '家', desc: '双手掌心相对，指尖朝上，做房屋形状', hand: '双手' },
+    { cat: '家庭成员', zh: '爸爸', desc: '右手拇指直立贴于嘴边', hand: '右手' },
+    { cat: '家庭成员', zh: '妈妈', desc: '右手食指中指伸直贴于唇边', hand: '右手' },
+    { cat: '家庭成员', zh: '哥哥', desc: '右手拇指直立，在额头前上方比划', hand: '右手' },
+    { cat: '家庭成员', zh: '弟弟', desc: '右手拇指向下，在腰部位置比划', hand: '右手' },
+    { cat: '家庭成员', zh: '姐姐', desc: '右手拇指直立，在嘴唇旁比划', hand: '右手' },
+    { cat: '家庭成员', zh: '妹妹', desc: '右手小指向下，在腰部位置比划', hand: '右手' },
+    { cat: '家庭成员', zh: '爷爷', desc: '右手食指弯曲，在耳边点两下', hand: '右手' },
+    { cat: '家庭成员', zh: '奶奶', desc: '右手五指捏合，在嘴边点两下', hand: '右手' },
+    { cat: '家庭成员', zh: '朋友', desc: '双手食指勾在一起（双手组合识别）', hand: '双手' },
+    { cat: '家庭成员', zh: '老师', desc: '双手五指并拢从额头向前推', hand: '双手' },
+    { cat: '家庭成员', zh: '学生', desc: '右手食指在手心上点两下', hand: '右手' },
+    { cat: '家庭成员', zh: '孩子', desc: '右手掌心向下，在腰部高度比划', hand: '右手' },
+    { cat: '家庭成员', zh: '男孩', desc: '右手拇指向上，在头部侧面比划', hand: '右手' },
+    { cat: '家庭成员', zh: '女孩', desc: '右手小指向上，在脸颊旁比划', hand: '右手' },
+    // ---- 动作动词 ----
+    { cat: '动作动词', zh: '吃饭', desc: '右手做拿筷子吃饭动作', hand: '右手' },
+    { cat: '动作动词', zh: '喝水', desc: '右手做拿杯子喝水动作', hand: '右手' },
+    { cat: '动作动词', zh: '睡觉', desc: '双手掌心合拢贴于侧脸', hand: '双手' },
+    { cat: '动作动词', zh: '走路', desc: '双手食指交替向前移动', hand: '双手' },
+    { cat: '动作动词', zh: '坐', desc: '右手食指中指并拢向下弯曲', hand: '右手' },
+    { cat: '动作动词', zh: '看', desc: '右手食指和中指指向眼睛', hand: '右手' },
+    { cat: '动作动词', zh: '听', desc: '右手食指指向耳朵', hand: '右手' },
+    { cat: '动作动词', zh: '说话', desc: '右手食指在嘴边上下移动', hand: '右手' },
+    { cat: '动作动词', zh: '学习', desc: '右手食指中指在太阳穴位置点两下', hand: '右手' },
+    { cat: '动作动词', zh: '工作', desc: '双手握拳在胸前做敲击动作', hand: '双手' },
+    { cat: '动作动词', zh: '想/思考', desc: '右手食指在太阳穴处画圈（动态识别）', hand: '右手' },
+    { cat: '动作动词', zh: '帮/帮助', desc: '一手张开+一手握拳（双手组合识别）', hand: '双手' },
+    { cat: '动作动词', zh: '给', desc: '右手掌心向上，向前推出', hand: '右手' },
+    { cat: '动作动词', zh: '来', desc: '右手食指勾动朝自己方向', hand: '右手' },
+    { cat: '动作动词', zh: '去', desc: '右手掌心向外推', hand: '右手' },
+    { cat: '动作动词', zh: '买', desc: '右手食指从左向右移动', hand: '右手' },
+    { cat: '动作动词', zh: '打电话', desc: '右手拇指和小指伸直，做打电话状', hand: '右手' },
+    { cat: '动作动词', zh: '写字', desc: '右手食指在左手掌心上做书写动作', hand: '双手' },
+    { cat: '动作动词', zh: '读书', desc: '双手捧书状，眼睛向下看', hand: '双手' },
+    { cat: '动作动词', zh: '跑', desc: '双手食指交替快速向前移动', hand: '双手' },
+    { cat: '动作动词', zh: '跳', desc: '右手食指中指做跳跃动作', hand: '右手' },
+    { cat: '动作动词', zh: '游泳', desc: '双手做游泳划水动作', hand: '双手' },
+    { cat: '动作动词', zh: '唱歌', desc: '右手掌心向内，在嘴边做唱歌状', hand: '右手' },
+    { cat: '动作动词', zh: '跳舞', desc: '双手五指张开做舞蹈动作', hand: '双手' },
+    { cat: '动作动词', zh: '开门', desc: '双手做转门把手并向外拉动作', hand: '双手' },
+    { cat: '动作动词', zh: '关门', desc: '双手做推门关合动作', hand: '双手' },
+    { cat: '动作动词', zh: '打开', desc: '双手掌心相对，向两侧打开', hand: '双手' },
+    { cat: '动作动词', zh: '关闭', desc: '双手掌心相对，向中间合拢', hand: '双手' },
+    // ---- 颜色 ----
+    { cat: '颜色', zh: '红色', desc: '右手食指在嘴唇处横划，代表红唇', hand: '右手' },
+    { cat: '颜色', zh: '蓝色', desc: '右手食指在眼睛下方横划', hand: '右手' },
+    { cat: '颜色', zh: '绿色', desc: '右手掌心向外，五指并拢做树苗状', hand: '右手' },
+    { cat: '颜色', zh: '黄色', desc: '右手拇指和食指捏合在鼻侧', hand: '右手' },
+    { cat: '颜色', zh: '白色', desc: '右手五指展开，从胸前向外推出', hand: '右手' },
+    { cat: '颜色', zh: '黑色', desc: '右手食指在眉毛处横划', hand: '右手' },
+    { cat: '颜色', zh: '橙色', desc: '右手握拳向前，五指交替伸缩', hand: '右手' },
+    { cat: '颜色', zh: '紫色', desc: '右手拇指和食指捏合，在嘴边旋转', hand: '右手' },
+    { cat: '颜色', zh: '粉色', desc: '右手食指轻触脸颊', hand: '右手' },
+    { cat: '颜色', zh: '棕色', desc: '右手握拳，在额头前上下移动', hand: '右手' },
+    { cat: '颜色', zh: '金色', desc: '右手五指张开，手背朝上闪动', hand: '右手' },
+    { cat: '颜色', zh: '银色', desc: '右手食指和中指张开，做V字后翻转', hand: '右手' },
+    // ---- 食物饮料 ----
+    { cat: '食物饮料', zh: '米饭', desc: '双手做碗状，右手模拟用筷子吃饭', hand: '双手' },
+    { cat: '食物饮料', zh: '面条', desc: '双手食指交替向下做面条状', hand: '双手' },
+    { cat: '食物饮料', zh: '馒头', desc: '双手做圆形，捏合做馒头形状', hand: '双手' },
+    { cat: '食物饮料', zh: '包子', desc: '双手做包子捏合形状', hand: '双手' },
+    { cat: '食物饮料', zh: '饺子', desc: '双手做包饺子的捏合动作', hand: '双手' },
+    { cat: '食物饮料', zh: '鸡蛋', desc: '双手做圆形蛋形，然后做敲蛋动作', hand: '双手' },
+    { cat: '食物饮料', zh: '鱼', desc: '右手掌心朝侧，做鱼游水动作', hand: '右手' },
+    { cat: '食物饮料', zh: '肉', desc: '左手食指和拇指捏住，右手食指点触', hand: '双手' },
+    { cat: '食物饮料', zh: '蔬菜', desc: '右手五指撮合，做菜叶状', hand: '右手' },
+    { cat: '食物饮料', zh: '水果', desc: '右手食指和拇指捏合，做水果形', hand: '右手' },
+    { cat: '食物饮料', zh: '苹果', desc: '右手食指弯曲，在脸颊旋转', hand: '右手' },
+    { cat: '食物饮料', zh: '香蕉', desc: '左手伸直，右手食指沿左手外侧划过', hand: '双手' },
+    { cat: '食物饮料', zh: '西瓜', desc: '双手做西瓜大圆形', hand: '双手' },
+    { cat: '食物饮料', zh: '牛奶', desc: '右手握拳，做挤奶动作', hand: '右手' },
+    { cat: '食物饮料', zh: '水', desc: '右手W形手势（三指向上），在嘴边轻触', hand: '右手' },
+    { cat: '食物饮料', zh: '茶', desc: '右手做端茶杯动作', hand: '右手' },
+    { cat: '食物饮料', zh: '咖啡', desc: '右手做搅拌咖啡动作', hand: '右手' },
+    { cat: '食物饮料', zh: '糖', desc: '右手食指在嘴角旋转', hand: '右手' },
+    { cat: '食物饮料', zh: '盐', desc: '右手食指和拇指捏盐撒出', hand: '右手' },
+    { cat: '食物饮料', zh: '面包', desc: '双手做切面包动作', hand: '双手' },
+    { cat: '食物饮料', zh: '蛋糕', desc: '双手做圆形蛋糕，右手做插蜡烛', hand: '双手' },
+    // ---- 交通出行 ----
+    { cat: '交通出行', zh: '汽车', desc: '双手握拳做握方向盘状，左右转动', hand: '双手' },
+    { cat: '交通出行', zh: '公交车', desc: '右手伸出拇指小指，做车形', hand: '右手' },
+    { cat: '交通出行', zh: '地铁', desc: '右手食指向下，模拟地下线路', hand: '右手' },
+    { cat: '交通出行', zh: '火车', desc: '双手做火车车轮转动动作', hand: '双手' },
+    { cat: '交通出行', zh: '飞机', desc: '右手拇指食指小指伸直，模拟飞机', hand: '右手' },
+    { cat: '交通出行', zh: '船', desc: '双手做船形，模拟船在水中行驶', hand: '双手' },
+    { cat: '交通出行', zh: '自行车', desc: '双手做踩自行车踏板动作', hand: '双手' },
+    { cat: '交通出行', zh: '出租车', desc: '右手做挥手叫车动作', hand: '右手' },
+    { cat: '交通出行', zh: '开车', desc: '双手握方向盘，做驾车状', hand: '双手' },
+    { cat: '交通出行', zh: '地图', desc: '双手摊开做展开地图状', hand: '双手' },
+    { cat: '交通出行', zh: '路', desc: '双手食指并拢向前伸出', hand: '双手' },
+    { cat: '交通出行', zh: '红灯', desc: '右手握拳表示停止', hand: '右手' },
+    { cat: '交通出行', zh: '绿灯', desc: '右手张开掌心向前表示通过', hand: '右手' },
+    // ---- 自然天气 ----
+    { cat: '自然天气', zh: '太阳', desc: '右手五指张开，做圆形向外放射', hand: '右手' },
+    { cat: '自然天气', zh: '月亮', desc: '右手拇指和食指做月牙形', hand: '右手' },
+    { cat: '自然天气', zh: '星星', desc: '双手食指交替闪动', hand: '双手' },
+    { cat: '自然天气', zh: '天空', desc: '右手掌心向下，从左向右划过头顶', hand: '右手' },
+    { cat: '自然天气', zh: '云', desc: '双手五指弯曲，做云朵形状', hand: '双手' },
+    { cat: '自然天气', zh: '下雨', desc: '双手五指向下，做雨水落下状', hand: '双手' },
+    { cat: '自然天气', zh: '下雪', desc: '双手五指向下抖动，做雪花飘落状', hand: '双手' },
+    { cat: '自然天气', zh: '刮风', desc: '双手做向前推风动作', hand: '双手' },
+    { cat: '自然天气', zh: '打雷', desc: '双手握拳，做震动状', hand: '双手' },
+    { cat: '自然天气', zh: '闪电', desc: '右手食指从上向下快速画Z形', hand: '右手' },
+    { cat: '自然天气', zh: '彩虹', desc: '双手食指从左向右划过形成弧形', hand: '双手' },
+    { cat: '自然天气', zh: '春天', desc: '双手做花开状，向上展开', hand: '双手' },
+    { cat: '自然天气', zh: '夏天', desc: '右手做扇风动作', hand: '右手' },
+    { cat: '自然天气', zh: '秋天', desc: '右手做叶落状，五指张开向下飘', hand: '右手' },
+    { cat: '自然天气', zh: '冬天', desc: '双手握拳在胸前抖动，做发抖状', hand: '双手' },
+    // ---- 身体部位 ----
+    { cat: '身体部位', zh: '头', desc: '右手拍一拍头部', hand: '右手' },
+    { cat: '身体部位', zh: '眼睛', desc: '右手食指指向眼睛', hand: '右手' },
+    { cat: '身体部位', zh: '耳朵', desc: '右手拇指和食指捏住耳垂', hand: '右手' },
+    { cat: '身体部位', zh: '鼻子', desc: '右手食指点触鼻尖', hand: '右手' },
+    { cat: '身体部位', zh: '嘴', desc: '右手食指在嘴唇画圆', hand: '右手' },
+    { cat: '身体部位', zh: '牙齿', desc: '右手食指点触牙齿', hand: '右手' },
+    { cat: '身体部位', zh: '舌头', desc: '右手食指指向张开的嘴', hand: '右手' },
+    { cat: '身体部位', zh: '脸', desc: '右手在脸前做圆形动作', hand: '右手' },
+    { cat: '身体部位', zh: '头发', desc: '右手食指拇指捏一捏头发', hand: '右手' },
+    { cat: '身体部位', zh: '脖子', desc: '右手食指指向脖子', hand: '右手' },
+    { cat: '身体部位', zh: '肩膀', desc: '右手拍一下肩膀', hand: '右手' },
+    { cat: '身体部位', zh: '手', desc: '右手拍一拍左手背', hand: '双手' },
+    { cat: '身体部位', zh: '手指', desc: '右手食指指向左手手指', hand: '双手' },
+    { cat: '身体部位', zh: '胳膊', desc: '右手沿左臂从上至下划一下', hand: '双手' },
+    { cat: '身体部位', zh: '胸', desc: '右手拍一下胸口', hand: '右手' },
+    { cat: '身体部位', zh: '肚子', desc: '右手在腹部画圆', hand: '右手' },
+    { cat: '身体部位', zh: '腿', desc: '右手拍一下大腿', hand: '右手' },
+    { cat: '身体部位', zh: '脚', desc: '右手食指指向脚部', hand: '右手' },
+    { cat: '身体部位', zh: '背', desc: '右手拍一下背部', hand: '右手' },
+    // ---- 医疗健康 ----
+    { cat: '医疗健康', zh: '医生', desc: '右手食指和中指并拢，在腕部点两下', hand: '右手' },
+    { cat: '医疗健康', zh: '护士', desc: '右手食指在额头画十字形', hand: '右手' },
+    { cat: '医疗健康', zh: '医院', desc: '双手在胸前交叉比划十字形', hand: '双手' },
+    { cat: '医疗健康', zh: '药', desc: '右手做吃药动作', hand: '右手' },
+    { cat: '医疗健康', zh: '打针', desc: '右手做打针动作', hand: '右手' },
+    { cat: '医疗健康', zh: '发烧', desc: '右手食指和中指轻触额头', hand: '右手' },
+    { cat: '医疗健康', zh: '头疼', desc: '双手捂头', hand: '双手' },
+    { cat: '医疗健康', zh: '肚子疼', desc: '右手握拳在腹部做疼痛状', hand: '右手' },
+    { cat: '医疗健康', zh: '感冒', desc: '右手捏住鼻子', hand: '右手' },
+    { cat: '医疗健康', zh: '咳嗽', desc: '右手握拳在嘴前做咳嗽状', hand: '右手' },
+    { cat: '医疗健康', zh: '过敏', desc: '右手在身体上做抓痒动作', hand: '右手' },
+    { cat: '医疗健康', zh: '休息', desc: '双手交叠置于脸侧，做睡眠状', hand: '双手' },
+    { cat: '医疗健康', zh: '健康', desc: '双手握拳，做举起加油状', hand: '双手' },
+    { cat: '医疗健康', zh: '不舒服', desc: '右手食指指向不舒服部位，摇头', hand: '右手' },
+    // ---- 职业工作 ----
+    { cat: '职业工作', zh: '老师', desc: '双手五指并拢从额头向前推', hand: '双手' },
+    { cat: '职业工作', zh: '医生', desc: '右手食指和中指并拢，在腕部点两下', hand: '右手' },
+    { cat: '职业工作', zh: '警察', desc: '右手食指指向帽徽位置', hand: '右手' },
+    { cat: '职业工作', zh: '工人', desc: '双手握拳，做敲打工作状', hand: '双手' },
+    { cat: '职业工作', zh: '农民', desc: '双手做锄地动作', hand: '双手' },
+    { cat: '职业工作', zh: '厨师', desc: '双手做炒菜动作', hand: '双手' },
+    { cat: '职业工作', zh: '司机', desc: '双手做握方向盘驾车状', hand: '双手' },
+    { cat: '职业工作', zh: '售货员', desc: '右手做收钱找零动作', hand: '右手' },
+    { cat: '职业工作', zh: '程序员', desc: '双手做敲键盘动作', hand: '双手' },
+    { cat: '职业工作', zh: '运动员', desc: '双手做运动姿势', hand: '双手' },
+    { cat: '职业工作', zh: '学生', desc: '右手食指在手心上点两下', hand: '右手' },
+    { cat: '职业工作', zh: '老板', desc: '右手拇指向上，做大拇指状', hand: '右手' },
+    // ---- 地点场所 ----
+    { cat: '地点场所', zh: '家', desc: '双手掌心相对，指尖朝上，做房屋形状', hand: '双手' },
+    { cat: '地点场所', zh: '学校', desc: '双手做屋顶形状', hand: '双手' },
+    { cat: '地点场所', zh: '医院', desc: '双手在胸前交叉比划十字形', hand: '双手' },
+    { cat: '地点场所', zh: '超市', desc: '双手做推购物车动作', hand: '双手' },
+    { cat: '地点场所', zh: '银行', desc: '右手做存取钱动作', hand: '右手' },
+    { cat: '地点场所', zh: '餐厅', desc: '右手做端碗吃饭动作', hand: '右手' },
+    { cat: '地点场所', zh: '厕所', desc: '右手食指弯曲左右摇摆', hand: '右手' },
+    { cat: '地点场所', zh: '公园', desc: '双手做树木形状，五指向上展开', hand: '双手' },
+    { cat: '地点场所', zh: '商店', desc: '双手做开门进店动作', hand: '双手' },
+    { cat: '地点场所', zh: '图书馆', desc: '双手做捧书翻页动作', hand: '双手' },
+    { cat: '地点场所', zh: '电影院', desc: '双手做拿爆米花看电影状', hand: '双手' },
+    { cat: '地点场所', zh: '机场', desc: '右手做飞机起飞动作', hand: '右手' },
+    { cat: '地点场所', zh: '地铁站', desc: '右手食指向下，做地下入口状', hand: '右手' },
+    { cat: '地点场所', zh: '公司', desc: '双手做握手商谈动作', hand: '双手' },
+    // ---- 动物 ----
+    { cat: '动物', zh: '猫', desc: '双手食指拇指在嘴边做猫须状', hand: '双手' },
+    { cat: '动物', zh: '狗', desc: '右手做拍腿叫狗动作', hand: '右手' },
+    { cat: '动物', zh: '鸟', desc: '双手拇指相扣，其余手指做翅膀扇动', hand: '双手' },
+    { cat: '动物', zh: '鱼', desc: '右手掌心朝侧，做鱼游水动作', hand: '右手' },
+    { cat: '动物', zh: '马', desc: '双手握拳做骑马动作', hand: '双手' },
+    { cat: '动物', zh: '牛', desc: '右手食指和小指伸直，其余握拳，做牛角状', hand: '右手' },
+    { cat: '动物', zh: '羊', desc: '右手食指弯曲，做羊角状', hand: '右手' },
+    { cat: '动物', zh: '猪', desc: '右手食指在鼻子两侧做猪鼻孔状', hand: '右手' },
+    { cat: '动物', zh: '鸡', desc: '右手食指和拇指做鸡嘴开合状', hand: '右手' },
+    { cat: '动物', zh: '兔子', desc: '右手食指和中指伸直做兔耳状', hand: '右手' },
+    { cat: '动物', zh: '熊猫', desc: '双手做圆形眼圈状', hand: '双手' },
+    { cat: '动物', zh: '大象', desc: '右手鼻前做长鼻子摆动状', hand: '右手' },
+    { cat: '动物', zh: '老虎', desc: '双手做爪状，向前抓', hand: '双手' },
+    { cat: '动物', zh: '狮子', desc: '双手五指张开做鬃毛状', hand: '双手' },
+    { cat: '动物', zh: '蛇', desc: '右手食指伸直做蛇S形移动', hand: '右手' },
+    // ---- 学科教育 ----
+    { cat: '学科教育', zh: '语文', desc: '右手做写字动作', hand: '右手' },
+    { cat: '学科教育', zh: '数学', desc: '右手食指在空中做计算动作', hand: '右手' },
+    { cat: '学科教育', zh: '英语', desc: '右手做写字母动作', hand: '右手' },
+    { cat: '学科教育', zh: '科学', desc: '双手做做实验动作', hand: '双手' },
+    { cat: '学科教育', zh: '音乐', desc: '右手做弹奏乐器动作', hand: '右手' },
+    { cat: '学科教育', zh: '美术', desc: '右手做绘画动作', hand: '右手' },
+    { cat: '学科教育', zh: '体育', desc: '双手做运动动作', hand: '双手' },
+    { cat: '学科教育', zh: '历史', desc: '右手向后指，表示过去', hand: '右手' },
+    { cat: '学科教育', zh: '地理', desc: '双手做地球形状', hand: '双手' },
+    { cat: '学科教育', zh: '作业', desc: '右手做写作业动作', hand: '右手' },
+    { cat: '学科教育', zh: '考试', desc: '右手食指和拇指做拿笔状，在手心上写', hand: '双手' },
+    { cat: '学科教育', zh: '成绩', desc: '右手竖起拇指，表示好成绩', hand: '右手' },
+    { cat: '学科教育', zh: '毕业', desc: '双手做摘帽抛出动作', hand: '双手' },
+    // ---- 方位 ----
+    { cat: '方位', zh: '上', desc: '食指向上指', hand: '右手' },
+    { cat: '方位', zh: '下', desc: '食指向下指', hand: '右手' },
+    { cat: '方位', zh: '左', desc: '右手食指向左指', hand: '右手' },
+    { cat: '方位', zh: '右', desc: '右手食指向右指', hand: '右手' },
+    { cat: '方位', zh: '前', desc: '右手掌心向前推出', hand: '右手' },
+    { cat: '方位', zh: '后', desc: '右手拇指向后指', hand: '右手' },
+    { cat: '方位', zh: '里面', desc: '右手食指向内指', hand: '右手' },
+    { cat: '方位', zh: '外面', desc: '右手食指向外指', hand: '右手' },
+    { cat: '方位', zh: '这里', desc: '食指向下指向地面', hand: '右手' },
+    { cat: '方位', zh: '那里', desc: '食指向远处指去', hand: '右手' },
+    { cat: '方位', zh: '中间', desc: '右手食指指向两手中间', hand: '右手' },
+    { cat: '方位', zh: '旁边', desc: '右手食指向侧方指', hand: '右手' },
+    // ---- 疑问词 ----
+    { cat: '疑问词', zh: '什么', desc: '双手掌心向上在胸前摊开', hand: '双手' },
+    { cat: '疑问词', zh: '为什么', desc: '右手食指在额头前左右摆动', hand: '右手' },
+    { cat: '疑问词', zh: '多少', desc: '双手握拳在胸前碰一下然后分开', hand: '双手' },
+    { cat: '疑问词', zh: '哪里', desc: '右手食指左右摆动', hand: '右手' },
+    { cat: '疑问词', zh: '谁', desc: '右手食指画圆圈', hand: '右手' },
+    { cat: '疑问词', zh: '怎么', desc: '双手掌心向上，手腕转动', hand: '双手' },
+    { cat: '疑问词', zh: '几点', desc: '右手食指在左腕做看表状，然后伸出食指', hand: '双手' },
+    { cat: '疑问词', zh: '几岁', desc: '右手食指在自己额前轻弹，表示问年龄', hand: '右手' },
+    // ---- 时间词 ----
+    { cat: '时间词', zh: '现在', desc: '双手掌心向上，向下压', hand: '双手' },
+    { cat: '时间词', zh: '今天', desc: '右手食指向下，左右移动', hand: '右手' },
+    { cat: '时间词', zh: '明天', desc: '右手拇指朝前上方移动', hand: '右手' },
+    { cat: '时间词', zh: '昨天', desc: '右手拇指朝后移动', hand: '右手' },
+    { cat: '时间词', zh: '等一下', desc: '右手掌心朝外在胸前停住', hand: '右手' },
+    { cat: '时间词', zh: '快', desc: '右手握拳在左手掌心上快速摩擦', hand: '双手' },
+    { cat: '时间词', zh: '慢', desc: '右手握拳在左手掌心上缓慢摩擦', hand: '双手' },
+    { cat: '时间词', zh: '早上', desc: '右手从下方向上升起做太阳升起状', hand: '右手' },
+    { cat: '时间词', zh: '下午', desc: '右手掌心向下，斜向右侧', hand: '右手' },
+    { cat: '时间词', zh: '晚上', desc: '右手掌心向下弯曲，做月亮升起状', hand: '右手' },
+    { cat: '时间词', zh: '星期一', desc: '右手伸出一指', hand: '右手' },
+    { cat: '时间词', zh: '星期天', desc: '右手食指指向太阳', hand: '右手' },
+    { cat: '时间词', zh: '月', desc: '右手做月牙形', hand: '右手' },
+    { cat: '时间词', zh: '年', desc: '双手握拳交叉，做年轮旋转状', hand: '双手' },
+    // ---- 形容词 ----
+    { cat: '形容词', zh: '大', desc: '双手掌心相对，间距较大', hand: '双手' },
+    { cat: '形容词', zh: '小', desc: '双手掌心相对，间距很小', hand: '双手' },
+    { cat: '形容词', zh: '漂亮/美', desc: '右手五指张开在脸前画圆', hand: '右手' },
+    { cat: '形容词', zh: '热', desc: '右手在嘴前做扇风动作', hand: '右手' },
+    { cat: '形容词', zh: '冷', desc: '双手握拳在胸前，做发抖动作', hand: '双手' },
+    { cat: '形容词', zh: '高', desc: '右手掌心向下，在高处比划', hand: '右手' },
+    { cat: '形容词', zh: '矮', desc: '右手掌心向下，在低处比划', hand: '右手' },
+    { cat: '形容词', zh: '胖', desc: '双手做胖圆形状', hand: '双手' },
+    { cat: '形容词', zh: '瘦', desc: '双手掌心相对，间距很小', hand: '双手' },
+    { cat: '形容词', zh: '快/快速', desc: '右手快速向前推出', hand: '右手' },
+    { cat: '形容词', zh: '慢/缓慢', desc: '右手缓慢向前移动', hand: '右手' },
+    { cat: '形容词', zh: '新', desc: '右手食指指尖从左掌心划过', hand: '双手' },
+    { cat: '形容词', zh: '旧', desc: '右手五指捏合，向后拉', hand: '右手' },
+    { cat: '形容词', zh: '好吃', desc: '右手五指捏合指向嘴，竖起拇指', hand: '右手' },
+    { cat: '形容词', zh: '难吃', desc: '右手在嘴边做推开状，拇指向下', hand: '右手' },
+    // ---- 常用场景 ----
+    { cat: '常用场景', zh: '停止', desc: '右手张开掌心向前推出（动态识别）', hand: '右手' },
+    { cat: '常用场景', zh: '不要', desc: '手掌张开左右摆动（动态识别）', hand: '右手' },
+    { cat: '常用场景', zh: '再来/重复', desc: '手腕画圆（动态识别）', hand: '右手' },
+    { cat: '常用场景', zh: '加油', desc: '双手握拳（双手组合识别）', hand: '双手' },
+    { cat: '常用场景', zh: '好的', desc: '握拳后张开手掌（动态识别）', hand: '右手' },
+    { cat: '常用场景', zh: '完成', desc: '张开手掌后握拳（动态识别）', hand: '右手' },
+    { cat: '常用场景', zh: '我爱你', desc: '一手拇指+食指+小指伸直（动态组合）', hand: '双手' },
+    { cat: '常用场景', zh: '请/给', desc: '手掌张开从上向下（动态识别）', hand: '右手' },
+    { cat: '常用场景', zh: '钱', desc: '拇指和食指做搓钱动作', hand: '双手' },
+    { cat: '常用场景', zh: '电话', desc: '右手拇指和小指伸直模拟打电话', hand: '右手' },
+    { cat: '常用场景', zh: '回家', desc: '右手做屋顶形状，然后向胸前靠拢', hand: '右手' },
+    { cat: '常用场景', zh: '帮我', desc: '右手食指指向自己，然后做帮助手势', hand: '双手' },
+    { cat: '常用场景', zh: '等等', desc: '右手食指伸直，做等待状', hand: '右手' },
+    { cat: '常用场景', zh: '明白了', desc: '右手食指在额头前轻弹', hand: '右手' },
+    { cat: '常用场景', zh: '没问题', desc: '右手竖起拇指，向前推出', hand: '右手' },
+    { cat: '常用场景', zh: '紧急', desc: '双手快速做紧急呼叫动作', hand: '双手' },
+    { cat: '常用场景', zh: '需要帮助', desc: '右手举起，做呼叫状', hand: '右手' },
+    { cat: '常用场景', zh: '我是聋人', desc: '右手食指指自己，然后做耳朵听不到状', hand: '右手' },
+    { cat: '常用场景', zh: '慢点说', desc: '右手掌心向前做减速状，指向嘴部', hand: '右手' },
+    { cat: '常用场景', zh: '再说一遍', desc: '右手食指在嘴边画圆，做重复状', hand: '右手' },
+
+    // ========== v9.5 最后一跳 986→1010+ ==========
+    { cat: '数字', zh: '整', desc: '右手掌心向下压平', hand: '右手' },
+    { cat: '数字', zh: '余', desc: '右手在左手臂上画剩余', hand: '双手' },
+    { cat: '问候礼貌', zh: '请用餐', desc: '右手掌心向上请', hand: '右手' },
+    { cat: '问候礼貌', zh: '慢用', desc: '右手掌心向下压', hand: '右手' },
+    { cat: '情感状态', zh: '同情', desc: '右手在胸前画同情状', hand: '右手' },
+    { cat: '情感状态', zh: '内疚', desc: '右手抚胸口低头', hand: '右手' },
+    { cat: '动作动词', zh: '关门', desc: '双手掌心相对合拢', hand: '双手' },
+    { cat: '动作动词', zh: '搬', desc: '双手做搬重物', hand: '双手' },
+    { cat: '动作动词', zh: '修理', desc: '右手做拧螺丝', hand: '右手' },
+    { cat: '身体部位', zh: '嘴唇', desc: '右手食指指嘴唇', hand: '右手' },
+    { cat: '食物饮料', zh: '醋', desc: '右手做蘸醋动作', hand: '右手' },
+    { cat: '食物饮料', zh: '盐', desc: '右手拇指食指捏合', hand: '右手' },
+    { cat: '交通出行', zh: '高铁', desc: '右手食指在左手臂快速滑', hand: '双手' },
+    { cat: '医疗健康', zh: '体检', desc: '右手从头到脚扫一遍', hand: '右手' },
+    { cat: '职业工作', zh: '退休', desc: '右手做脱帽动作', hand: '右手' },
+    { cat: '地点场所', zh: '书店', desc: '右手做翻书动作', hand: '右手' },
+    { cat: '动物', zh: '蜻蜓', desc: '右手在耳边画翅膀', hand: '右手' },
+    { cat: '时间词', zh: '此刻', desc: '右手掌心向下指此刻', hand: '右手' },
+    { cat: '形容词', zh: '勇敢', desc: '右手握拳在胸前', hand: '右手' },
+    { cat: '常用场景', zh: '慢点说', desc: '右手掌心向前减速', hand: '右手' },
+
+
+
+    // ========== v9.5 最终批：877→1000+ ==========
+
+    // ---- 数字 继续 ----
+    { cat: '数字', zh: '壹', desc: '右手食指伸直（正式）', hand: '右手' },
+    { cat: '数字', zh: '贰', desc: '右手食指中指并拢', hand: '右手' },
+    { cat: '数字', zh: '叁', desc: '右手食指中指无名指伸直', hand: '右手' },
+    { cat: '数字', zh: '拾', desc: '右手做拾取动作', hand: '右手' },
+    { cat: '数字', zh: '佰', desc: '右手从左肩划到右肩', hand: '右手' },
+    { cat: '数字', zh: '仟', desc: '右手从额头划到胸前', hand: '右手' },
+    { cat: '数字', zh: '万', desc: '右手在左手背上点', hand: '双手' },
+
+    // ---- 问候礼貌 继续 ----
+    { cat: '问候礼貌', zh: '恭喜发财', desc: '双手抱拳作揖', hand: '双手' },
+    { cat: '问候礼貌', zh: '身体好吗', desc: '右手在胸前画弧', hand: '右手' },
+    { cat: '问候礼貌', zh: '请喝茶', desc: '右手做奉茶动作', hand: '右手' },
+    { cat: '问候礼貌', zh: '慢走', desc: '右手掌心向后摆动', hand: '右手' },
+
+    // ---- 情感状态 继续 ----
+    { cat: '情感状态', zh: '感动', desc: '右手在胸前画圈后推出', hand: '右手' },
+    { cat: '情感状态', zh: '满足', desc: '右手掌心向下平放胸前', hand: '右手' },
+    { cat: '情感状态', zh: '尴尬', desc: '右手摸后脑勺', hand: '右手' },
+    { cat: '情感状态', zh: '害羞', desc: '双手捂脸', hand: '双手' },
+
+    // ---- 家庭成员 继续 ----
+    { cat: '家庭成员', zh: '同辈', desc: '右手食指在胸前平指', hand: '右手' },
+    { cat: '家庭成员', zh: '晚辈', desc: '右手向下指', hand: '右手' },
+    { cat: '家庭成员', zh: '亲戚', desc: '右手食指在胸前画弧', hand: '右手' },
+
+    // ---- 动作动词 继续 ----
+    { cat: '动作动词', zh: '打开', desc: '双手掌心向外推开', hand: '双手' },
+    { cat: '动作动词', zh: '关闭', desc: '双手掌心相对合拢', hand: '双手' },
+    { cat: '动作动词', zh: '搬', desc: '双手做搬重物动作', hand: '双手' },
+    { cat: '动作动词', zh: '洗', desc: '右手在左手上擦洗', hand: '双手' },
+    { cat: '动作动词', zh: '切菜', desc: '右手做切菜动作', hand: '右手' },
+    { cat: '动作动词', zh: '打电话', desc: '右手拇指小指放耳边', hand: '右手' },
+    { cat: '动作动词', zh: '拍照', desc: '双手做取景框动作', hand: '双手' },
+    { cat: '动作动词', zh: '录像', desc: '双手做录像动作', hand: '双手' },
+
+    // ---- 颜色 继续 ----
+    { cat: '颜色', zh: '深', desc: '右手掌心向下压', hand: '右手' },
+    { cat: '颜色', zh: '浅', desc: '右手掌心向上抬', hand: '右手' },
+    { cat: '颜色', zh: '亮', desc: '右手在眼前画亮光', hand: '右手' },
+    { cat: '颜色', zh: '暗', desc: '右手在眼前画暗色', hand: '右手' },
+
+    // ---- 食物饮料 继续 ----
+    { cat: '食物饮料', zh: '早餐', desc: '右手做端豆浆油条', hand: '右手' },
+    { cat: '食物饮料', zh: '午餐', desc: '右手做端饭菜动作', hand: '右手' },
+    { cat: '食物饮料', zh: '晚餐', desc: '右手做端汤动作', hand: '右手' },
+    { cat: '食物饮料', zh: '零食', desc: '右手拇指食指捏小食', hand: '右手' },
+    { cat: '食物饮料', zh: '水果', desc: '右手做捧水果动作', hand: '右手' },
+    { cat: '食物饮料', zh: '蔬菜', desc: '右手做拿菜叶动作', hand: '右手' },
+
+    // ---- 交通出行 继续 ----
+    { cat: '交通出行', zh: '上车', desc: '右手做上车动作', hand: '右手' },
+    { cat: '交通出行', zh: '下车', desc: '右手做下车动作', hand: '右手' },
+    { cat: '交通出行', zh: '买票', desc: '右手做买票动作', hand: '右手' },
+    { cat: '交通出行', zh: '问路', desc: '右手掌心向上询问', hand: '右手' },
+
+    // ---- 自然天气 继续 ----
+    { cat: '自然天气', zh: '打雷', desc: '右手在头顶画闪电', hand: '右手' },
+    { cat: '自然天气', zh: '下雪', desc: '双手做雪花飘落', hand: '双手' },
+    { cat: '自然天气', zh: '刮风', desc: '右手做风吹动作', hand: '右手' },
+    { cat: '自然天气', zh: '晴朗', desc: '右手在头顶画太阳', hand: '右手' },
+
+    // ---- 身体部位 继续 ----
+    { cat: '身体部位', zh: '心脏', desc: '右手按在左胸口', hand: '右手' },
+    { cat: '身体部位', zh: '胃', desc: '右手按在胃部', hand: '右手' },
+    { cat: '身体部位', zh: '手肘', desc: '右手食指指向手肘', hand: '右手' },
+    { cat: '身体部位', zh: '脚踝', desc: '右手食指指向脚踝', hand: '右手' },
+
+    // ---- 医疗健康 继续 ----
+    { cat: '医疗健康', zh: '预约', desc: '右手做打电话预约', hand: '右手' },
+    { cat: '医疗健康', zh: '取药', desc: '右手做取药动作', hand: '右手' },
+    { cat: '医疗健康', zh: '手术', desc: '右手做持刀动作', hand: '右手' },
+    { cat: '医疗健康', zh: '康复', desc: '右手在胸前画上升弧线', hand: '右手' },
+
+    // ---- 职业工作 继续 ----
+    { cat: '职业工作', zh: '上班', desc: '右手做提包动作', hand: '右手' },
+    { cat: '职业工作', zh: '下班', desc: '右手做放下包动作', hand: '右手' },
+    { cat: '职业工作', zh: '开会', desc: '右手做主持动作', hand: '右手' },
+    { cat: '职业工作', zh: '出差', desc: '右手做行李动作', hand: '右手' },
+
+    // ---- 地点场所 继续 ----
+    { cat: '地点场所', zh: '超市', desc: '右手做推购物车', hand: '右手' },
+    { cat: '地点场所', zh: '医院', desc: '右手在左手腕画十字', hand: '双手' },
+    { cat: '地点场所', zh: '银行', desc: '右手做数钱动作', hand: '右手' },
+    { cat: '地点场所', zh: '厕所', desc: '右手拇指食指做T字', hand: '右手' },
+
+    // ---- 动物 继续 ----
+    { cat: '动物', zh: '老鼠', desc: '右手在嘴角画老鼠须', hand: '右手' },
+    { cat: '动物', zh: '老虎', desc: '右手在额头画王字', hand: '右手' },
+    { cat: '动物', zh: '大象', desc: '右手在鼻前画长鼻', hand: '右手' },
+    { cat: '动物', zh: '长颈鹿', desc: '右手在头顶画长颈', hand: '右手' },
+
+    // ---- 学科教育 继续 ----
+    { cat: '学科教育', zh: '考试', desc: '右手在左手掌心写字', hand: '双手' },
+    { cat: '学科教育', zh: '毕业', desc: '右手在胸前翻开证书', hand: '右手' },
+    { cat: '学科教育', zh: '留学', desc: '右手做飞机起飞动作', hand: '右手' },
+
+    // ---- 方位 继续 ----
+    { cat: '方位', zh: '楼上', desc: '右手掌心向上指楼上', hand: '右手' },
+    { cat: '方位', zh: '楼下', desc: '右手掌心向下指楼下', hand: '右手' },
+    { cat: '方位', zh: '城里', desc: '右手掌心指向城内', hand: '右手' },
+    { cat: '方位', zh: '城外', desc: '右手掌心指向城外', hand: '右手' },
+
+    // ---- 疑问词 继续 ----
+    { cat: '疑问词', zh: '多久', desc: '右手在胸前画时间弧', hand: '右手' },
+    { cat: '疑问词', zh: '多少钱', desc: '右手做数钱动作', hand: '右手' },
+    { cat: '疑问词', zh: '怎么走', desc: '右手做指路动作', hand: '右手' },
+
+    // ---- 时间词 继续 ----
+    { cat: '时间词', zh: '小时候', desc: '右手在身前画小圈', hand: '右手' },
+    { cat: '时间词', zh: '年轻时', desc: '右手在胸前画青年状', hand: '右手' },
+    { cat: '时间词', zh: '年老时', desc: '右手在脸侧画皱纹', hand: '右手' },
+
+    // ---- 形容词 继续 ----
+    { cat: '形容词', zh: '认真', desc: '右手在眼前做专注状', hand: '右手' },
+    { cat: '形容词', zh: '马虎', desc: '右手在眼前画马虎状', hand: '右手' },
+    { cat: '形容词', zh: '聪明', desc: '右手食指在太阳穴转', hand: '右手' },
+    { cat: '形容词', zh: '笨', desc: '右手在额头拍一下', hand: '右手' },
+
+    // ---- 常用场景 继续 ----
+    { cat: '常用场景', zh: '起床了', desc: '双手做起床动作', hand: '双手' },
+    { cat: '常用场景', zh: '上班去', desc: '右手做提包动作', hand: '右手' },
+    { cat: '常用场景', zh: '回家了', desc: '右手做屋顶形状后指自家', hand: '右手' },
+    { cat: '常用场景', zh: '吃饭了', desc: '右手做吃饭动作', hand: '右手' },
+    { cat: '常用场景', zh: '睡觉了', desc: '右手掌心放脸侧', hand: '右手' },
+    { cat: '常用场景', zh: '帮帮我', desc: '双手合十请求', hand: '双手' },
+
+    // ---- 服饰穿搭 继续 ----
+    { cat: '服饰穿搭', zh: '买衣服', desc: '右手做挑衣动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '换鞋子', desc: '右手做穿鞋动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '戴帽子', desc: '右手在头顶做戴帽', hand: '右手' },
+
+    // ---- 体育运动 继续 ----
+    { cat: '体育运动', zh: '晨练', desc: '双手做伸展运动', hand: '双手' },
+    { cat: '体育运动', zh: '游泳', desc: '双手做划水动作', hand: '双手' },
+    { cat: '体育运动', zh: '跑步', desc: '双手握拳交替摆动', hand: '双手' },
+
+    // ---- 数字单位 继续 ----
+    { cat: '数字单位', zh: '几个', desc: '右手掌心向上疑问状', hand: '右手' },
+    { cat: '数字单位', zh: '很多', desc: '双手张开程度大', hand: '双手' },
+    { cat: '数字单位', zh: '很少', desc: '右手拇指食指捏合小量', hand: '右手' },
+
+    // ---- 社会交往 继续 ----
+    { cat: '社会交往', zh: '认识你', desc: '右手食指指自己再指对方', hand: '右手' },
+    { cat: '社会交往', zh: '约会', desc: '右手掌心向上指约定时间', hand: '右手' },
+    { cat: '社会交往', zh: '道歉', desc: '右手放在胸前鞠躬', hand: '右手' },
+
+    // ---- 科技网络 继续 ----
+    { cat: '科技网络', zh: '关机', desc: '右手做长按电源动作', hand: '右手' },
+    { cat: '科技网络', zh: '截图', desc: '右手拇指食指做框选', hand: '右手' },
+    { cat: '科技网络', zh: '搜索', desc: '右手做放大镜动作', hand: '右手' },
+
+    // ---- 家居生活 继续 ----
+    { cat: '家居生活', zh: '扫地', desc: '右手做握扫把扫地', hand: '右手' },
+    { cat: '家居生活', zh: '拖地', desc: '双手握拳做拖动', hand: '双手' },
+    { cat: '家居生活', zh: '洗衣服', desc: '右手做搓洗动作', hand: '右手' },
+
+    // ---- 宗教文化 继续 ----
+    { cat: '宗教文化', zh: '祭祖', desc: '右手在胸前画祭拜', hand: '右手' },
+    { cat: '宗教文化', zh: '团圆', desc: '双手在胸前合拢', hand: '双手' },
+
+    // ---- 法律政治 继续 ----
+    { cat: '法律政治', zh: '投票', desc: '右手握拳竖起拇指后放下', hand: '右手' },
+    { cat: '法律政治', zh: '守法', desc: '右手在胸前画守法线', hand: '右手' },
+
+
+    // ========== v9.5 新增（目标1000+）==========
+
+    // ---- 数字 新增 ----
+    { cat: '数字', zh: '百', desc: '右手食指从左肩划到右肩', hand: '右手' },
+    { cat: '数字', zh: '千', desc: '右手食指从额头划到胸前', hand: '右手' },
+    { cat: '数字', zh: '万', desc: '右手在左手背上点一下后推出', hand: '双手' },
+    { cat: '数字', zh: '零', desc: '五指弯曲握拳', hand: '右手' },
+    { cat: '数字', zh: '半', desc: '右手拇指和食指捏合呈半圆', hand: '右手' },
+
+    // ---- 问候礼貌 新增 ----
+    { cat: '问候礼貌', zh: '您好', desc: '右手伸出食指中指并拢，点头致意', hand: '右手' },
+    { cat: '问候礼貌', zh: '很高兴认识你', desc: '右手在胸前握手动作', hand: '右手' },
+    { cat: '问候礼貌', zh: '久仰大名', desc: '右手在胸前作揖', hand: '右手' },
+    { cat: '问候礼貌', zh: '慢走', desc: '右手掌心向后摆动', hand: '右手' },
+    { cat: '问候礼貌', zh: '一路顺风', desc: '右手向前挥动后掌心向上', hand: '右手' },
+
+    // ---- 情感状态 新增 ----
+    { cat: '情感状态', zh: '爱', desc: '双手交叉在胸前（抱臂）', hand: '双手' },
+    { cat: '情感状态', zh: '想念', desc: '右手在胸前画圈后指向对方', hand: '右手' },
+    { cat: '情感状态', zh: '担心', desc: '双手在胸前交叉握拳', hand: '双手' },
+    { cat: '情感状态', zh: '期待', desc: '双手在胸前张开', hand: '双手' },
+    { cat: '情感状态', zh: '惊讶', desc: '双手张开在脸两侧', hand: '双手' },
+
+    // ---- 家庭成员 新增 ----
+    { cat: '家庭成员', zh: '爷爷', desc: '右手在嘴角画皱纹', hand: '右手' },
+    { cat: '家庭成员', zh: '奶奶', desc: '右手在太阳穴画皱纹', hand: '右手' },
+    { cat: '家庭成员', zh: '孙子', desc: '右手拇指从胸前向下伸', hand: '右手' },
+
+    // ---- 动作动词 新增 ----
+    { cat: '动作动词', zh: '走', desc: '双手握拳在身体两侧交替摆动', hand: '双手' },
+    { cat: '动作动词', zh: '跑', desc: '双手握拳快速交替摆动', hand: '双手' },
+    { cat: '动作动词', zh: '吃', desc: '右手在嘴边做进食动作', hand: '右手' },
+    { cat: '动作动词', zh: '喝', desc: '右手做拿杯子动作后送嘴边', hand: '右手' },
+    { cat: '动作动词', zh: '睡/睡觉', desc: '右手掌心放在脸侧', hand: '右手' },
+    { cat: '动作动词', zh: '看/看见', desc: '右手食指指向眼睛', hand: '右手' },
+    { cat: '动作动词', zh: '听', desc: '右手掌心放在耳边', hand: '右手' },
+    { cat: '动作动词', zh: '说/讲', desc: '右手食指指向嘴边', hand: '右手' },
+    { cat: '动作动词', zh: '买', desc: '右手做拿钱动作', hand: '右手' },
+    { cat: '动作动词', zh: '给', desc: '右手掌心向前推出', hand: '右手' },
+    { cat: '动作动词', zh: '拿', desc: '右手做抓取动作', hand: '右手' },
+
+    // ---- 身体部位 新增 ----
+    { cat: '身体部位', zh: '头', desc: '双手环抱头部', hand: '双手' },
+    { cat: '身体部位', zh: '眼睛', desc: '右手食指指向眼睛', hand: '右手' },
+    { cat: '身体部位', zh: '鼻子', desc: '右手食指指向鼻子', hand: '右手' },
+    { cat: '身体部位', zh: '嘴巴', desc: '右手食指指向嘴', hand: '右手' },
+    { cat: '身体部位', zh: '耳朵', desc: '右手食指指向耳朵', hand: '右手' },
+
+    // ---- 食物饮料 新增 ----
+    { cat: '食物饮料', zh: '米饭', desc: '右手拇指和食指做捏饭团动作', hand: '右手' },
+    { cat: '食物饮料', zh: '面条', desc: '右手做拉面条动作', hand: '右手' },
+    { cat: '食物饮料', zh: '茶', desc: '右手做泡茶动作', hand: '右手' },
+    { cat: '食物饮料', zh: '酒', desc: '右手做举杯动作', hand: '右手' },
+
+    // ---- 颜色 新增 ----
+    { cat: '颜色', zh: '紫', desc: '右手握拳竖起食指摇', hand: '右手' },
+    { cat: '颜色', zh: '橙', desc: '右手做橙子状', hand: '右手' },
+
+    // ---- 自然天气 新增 ----
+    { cat: '自然天气', zh: '太阳', desc: '右手在头顶画圆圈', hand: '右手' },
+    { cat: '自然天气', zh: '月亮', desc: '右手拇指和食指做弯月形', hand: '右手' },
+    { cat: '自然天气', zh: '雨', desc: '双手手指在身前做下落动作', hand: '双手' },
+    { cat: '自然天气', zh: '冷', desc: '双手抱臂颤抖', hand: '双手' },
+
+    // ---- 时间词 新增 ----
+    { cat: '时间词', zh: '现在', desc: '右手掌心向下在胸前', hand: '右手' },
+    { cat: '时间词', zh: '以前', desc: '右手向后指', hand: '右手' },
+    { cat: '时间词', zh: '以后', desc: '右手向前指', hand: '右手' },
+
+    // ---- 形容词 新增 ----
+    { cat: '形容词', zh: '大', desc: '双手张开程度大', hand: '双手' },
+    { cat: '形容词', zh: '小', desc: '右手拇指食指捏合', hand: '右手' },
+    { cat: '形容词', zh: '快', desc: '右手快速摆动', hand: '右手' },
+    { cat: '形容词', zh: '慢', desc: '右手慢慢摆动', hand: '右手' },
+    { cat: '形容词', zh: '新', desc: '右手在身前画新物品', hand: '右手' },
+    { cat: '形容词', zh: '老', desc: '右手在脸侧画皱纹', hand: '右手' },
+
+    // ---- 常用场景 新增 ----
+    { cat: '常用场景', zh: '打电话', desc: '右手拇指和小指放耳边', hand: '右手' },
+    { cat: '常用场景', zh: '开门', desc: '右手做钥匙开锁动作', hand: '右手' },
+    { cat: '常用场景', zh: '做饭', desc: '右手做炒菜动作', hand: '右手' },
+    { cat: '常用场景', zh: '买菜', desc: '右手做挑菜动作', hand: '右手' },
+
+    // ---- 体育运动 新增 ----
+    { cat: '体育运动', zh: '赢', desc: '右手高举过头顶', hand: '右手' },
+    { cat: '体育运动', zh: '输', desc: '右手下垂', hand: '右手' },
+
+    // ---- 科技网络 新增 ----
+    { cat: '科技网络', zh: '发消息', desc: '右手拇指在掌心快速点', hand: '右手' },
+
+    // ---- 社会交往 新增 ----
+    { cat: '社会交往', zh: '一起', desc: '双手并拢', hand: '双手' },
+    { cat: '社会交往', zh: '分开', desc: '双手向两侧分开', hand: '双手' },
+
+
+
+
+    // ========== v9.5 继续扩充 646→1000+ ==========
+
+    // ---- 数字 继续扩充 ----
+    { cat: '数字', zh: '壹', desc: '右手食指伸直（正式书写）', hand: '右手' },
+    { cat: '数字', zh: '贰', desc: '右手食指中指并拢（正式书写）', hand: '右手' },
+    { cat: '数字', zh: '叁', desc: '右手食指中指无名指伸直（正式）', hand: '右手' },
+    { cat: '数字', zh: '加', desc: '右手做加法手势', hand: '右手' },
+    { cat: '数字', zh: '等于', desc: '右手掌心向下压平', hand: '右手' },
+    { cat: '数字', zh: '大于', desc: '右手掌心向下压过左手', hand: '双手' },
+    { cat: '数字', zh: '小于', desc: '右手掌心向下压低于左手', hand: '双手' },
+
+    // ---- 问候礼貌 继续扩充 ----
+    { cat: '问候礼貌', zh: '对不起（正式）', desc: '右手握拳在胸前画圆', hand: '右手' },
+    { cat: '问候礼貌', zh: '欢迎光临', desc: '双手掌心向上展开', hand: '双手' },
+    { cat: '问候礼貌', zh: '请多关照', desc: '右手在胸前作揖', hand: '右手' },
+    { cat: '问候礼貌', zh: '告辞', desc: '右手掌心向下摆', hand: '右手' },
+    { cat: '问候礼貌', zh: '保重', desc: '双手合十在胸前', hand: '双手' },
+    { cat: '问候礼貌', zh: '好走', desc: '右手向后摆', hand: '右手' },
+
+    // ---- 情感状态 继续扩充 ----
+    { cat: '情感状态', zh: '幸福', desc: '双手在胸前张开', hand: '双手' },
+    { cat: '情感状态', zh: '孤独', desc: '右手在胸前画孤单状', hand: '右手' },
+    { cat: '情感状态', zh: '满足', desc: '右手掌心向下在胸前平放', hand: '右手' },
+    { cat: '情感状态', zh: '愧疚', desc: '右手在胸前画圈低头', hand: '右手' },
+    { cat: '情感状态', zh: '怀念', desc: '右手在胸前画圈后抚心口', hand: '右手' },
+
+    // ---- 家庭成员 继续扩充 ----
+    { cat: '家庭成员', zh: '长辈', desc: '右手在嘴边画皱纹', hand: '右手' },
+    { cat: '家庭成员', zh: '晚辈', desc: '右手向下指', hand: '右手' },
+    { cat: '家庭成员', zh: '亲戚朋友', desc: '双手食指相碰', hand: '双手' },
+
+    // ---- 动作动词 继续扩充 ----
+    { cat: '动作动词', zh: '打开', desc: '双手掌心向外推开', hand: '双手' },
+    { cat: '动作动词', zh: '关闭', desc: '双手掌心相对合拢', hand: '双手' },
+    { cat: '动作动词', zh: '推', desc: '双手掌心向前推', hand: '双手' },
+    { cat: '动作动词', zh: '拉', desc: '双手握拳向自己拉', hand: '双手' },
+    { cat: '动作动词', zh: '扔', desc: '右手握拳向前甩出', hand: '右手' },
+    { cat: '动作动词', zh: '接', desc: '双手掌心向上接物', hand: '双手' },
+    { cat: '动作动词', zh: '切', desc: '右手做切刀动作', hand: '右手' },
+    { cat: '动作动词', zh: '洗', desc: '右手在左手上擦洗', hand: '双手' },
+    { cat: '动作动词', zh: '煮', desc: '右手做炒菜动作', hand: '右手' },
+    { cat: '动作动词', zh: '蒸', desc: '右手做蒸汽上升动作', hand: '右手' },
+    { cat: '动作动词', zh: '烤', desc: '右手做翻烤动作', hand: '右手' },
+    { cat: '动作动词', zh: '挑选', desc: '右手拇指食指捏合挑选', hand: '右手' },
+    { cat: '动作动词', zh: '搬运', desc: '双手做搬重物动作', hand: '双手' },
+    { cat: '动作动词', zh: '修理', desc: '右手做拧螺丝动作', hand: '右手' },
+    { cat: '动作动词', zh: '建筑', desc: '双手做砌墙动作', hand: '双手' },
+    { cat: '动作动词', zh: '驾驶', desc: '双手做握方向盘动作', hand: '双手' },
+    { cat: '动作动词', zh: '飞行', desc: '双手做翅膀扇动', hand: '双手' },
+
+    // ---- 颜色 继续扩充 ----
+    { cat: '颜色', zh: '紫', desc: '右手在眼前画紫色', hand: '右手' },
+    { cat: '颜色', zh: '棕', desc: '右手在眼前画棕色', hand: '右手' },
+    { cat: '颜色', zh: '黑白', desc: '右手交替指向黑白', hand: '右手' },
+    { cat: '颜色', zh: '彩色', desc: '右手在眼前画彩虹', hand: '右手' },
+
+    // ---- 食物饮料 继续扩充 ----
+    { cat: '食物饮料', zh: '粥', desc: '右手拇指食指做稀饭状', hand: '右手' },
+    { cat: '食物饮料', zh: '饼', desc: '双手拇指食指做圆形', hand: '双手' },
+    { cat: '食物饮料', zh: '糖果', desc: '右手拇指食指捏合', hand: '右手' },
+    { cat: '食物饮料', zh: '巧克力', desc: '右手做掰巧克力动作', hand: '右手' },
+    { cat: '食物饮料', zh: '咖啡', desc: '右手做磨咖啡动作', hand: '右手' },
+    { cat: '食物饮料', zh: '啤酒', desc: '右手做举杯动作', hand: '右手' },
+    { cat: '食物饮料', zh: '白酒', desc: '右手做小杯喝酒动作', hand: '右手' },
+
+    // ---- 交通出行 继续扩充 ----
+    { cat: '交通出行', zh: '地铁', desc: '右手食指在左手臂上快速滑动', hand: '双手' },
+    { cat: '交通出行', zh: '飞机', desc: '双手做机翼伸展动作', hand: '双手' },
+    { cat: '交通出行', zh: '轮船', desc: '双手做波浪动作', hand: '双手' },
+    { cat: '交通出行', zh: '加油站', desc: '右手做加油动作', hand: '右手' },
+    { cat: '交通出行', zh: '停车', desc: '右手掌心向下压', hand: '右手' },
+    { cat: '交通出行', zh: '让行', desc: '右手掌心向外伸', hand: '右手' },
+
+    // ---- 自然天气 继续扩充 ----
+    { cat: '自然天气', zh: '雷', desc: '右手在头顶画闪电', hand: '右手' },
+    { cat: '自然天气', zh: '霜', desc: '右手食指在身前画霜状', hand: '右手' },
+    { cat: '自然天气', zh: '冰雹', desc: '右手做冰雹下落动作', hand: '右手' },
+    { cat: '自然天气', zh: '彩虹', desc: '右手在眼前画彩虹弧线', hand: '右手' },
+    { cat: '自然天气', zh: '白天', desc: '右手指向天空太阳方向', hand: '右手' },
+    { cat: '自然天气', zh: '夜晚', desc: '右手指向天空月亮方向', hand: '右手' },
+
+    // ---- 身体部位 继续扩充 ----
+    { cat: '身体部位', zh: '眉毛', desc: '右手食指在眉毛处画', hand: '右手' },
+    { cat: '身体部位', zh: '牙齿', desc: '右手食指指向牙齿', hand: '右手' },
+    { cat: '身体部位', zh: '舌头', desc: '右手食指指向嘴内', hand: '右手' },
+    { cat: '身体部位', zh: '肩膀', desc: '右手拍打自己肩膀', hand: '右手' },
+    { cat: '身体部位', zh: '背部', desc: '右手在背后拍', hand: '右手' },
+    { cat: '身体部位', zh: '腰', desc: '右手在腰部画圈', hand: '右手' },
+
+    // ---- 医疗健康 继续扩充 ----
+    { cat: '医疗健康', zh: '医院（手语）', desc: '右手在左手腕画十字', hand: '双手' },
+    { cat: '医疗健康', zh: '药', desc: '右手做吃药动作', hand: '右手' },
+    { cat: '医疗健康', zh: '发烧', desc: '右手在手心画热度', hand: '右手' },
+    { cat: '医疗健康', zh: '咳嗽', desc: '右手握拳在嘴前', hand: '右手' },
+    { cat: '医疗健康', zh: '头痛', desc: '右手捂头', hand: '右手' },
+    { cat: '医疗健康', zh: '肚子痛', desc: '右手捂肚子', hand: '右手' },
+
+    // ---- 职业工作 继续扩充 ----
+    { cat: '职业工作', zh: '医生', desc: '右手在左手腕画十字', hand: '双手' },
+    { cat: '职业工作', zh: '护士', desc: '右手在左手臂画十字', hand: '双手' },
+    { cat: '职业工作', zh: '教师', desc: '右手做教书动作', hand: '右手' },
+    { cat: '职业工作', zh: '农民', desc: '右手做种地动作', hand: '右手' },
+    { cat: '职业工作', zh: '服务员', desc: '右手做端盘子动作', hand: '右手' },
+    { cat: '职业工作', zh: '消防员', desc: '右手做喷水动作', hand: '右手' },
+    { cat: '职业工作', zh: '老板', desc: '右手掌心向下压（权威）', hand: '右手' },
+
+    // ---- 地点场所 继续扩充 ----
+    { cat: '地点场所', zh: '机场', desc: '双手做飞机起飞动作', hand: '双手' },
+    { cat: '地点场所', zh: '火车站', desc: '右手在左手臂上画铁轨', hand: '双手' },
+    { cat: '地点场所', zh: '餐厅', desc: '右手做吃饭动作', hand: '右手' },
+    { cat: '地点场所', zh: '酒店', desc: '双手做枕头动作', hand: '双手' },
+    { cat: '地点场所', zh: '公园', desc: '双手在头顶做树叶', hand: '双手' },
+    { cat: '地点场所', zh: '厕所', desc: '右手拇指食指做T字', hand: '右手' },
+
+    // ---- 动物 继续扩充 ----
+    { cat: '动物', zh: '猪', desc: '右手在鼻子前画圆形', hand: '右手' },
+    { cat: '动物', zh: '羊', desc: '右手在头顶画羊角', hand: '右手' },
+    { cat: '动物', zh: '鸡', desc: '右手在嘴边画鸡喙', hand: '右手' },
+    { cat: '动物', zh: '鸭', desc: '右手在嘴边画扁嘴', hand: '右手' },
+    { cat: '动物', zh: '蝴蝶', desc: '双手做蝴蝶飞动作', hand: '双手' },
+    { cat: '动物', zh: '蚂蚁', desc: '右手食指在左手臂上爬行', hand: '双手' },
+
+    // ---- 学科教育 继续扩充 ----
+    { cat: '学科教育', zh: '语文', desc: '右手做读书动作', hand: '右手' },
+    { cat: '学科教育', zh: '数学', desc: '右手在左手掌心写公式', hand: '双手' },
+    { cat: '学科教育', zh: '英语', desc: '右手在嘴边做说外语动作', hand: '右手' },
+    { cat: '学科教育', zh: '物理', desc: '右手做实验动作', hand: '右手' },
+    { cat: '学科教育', zh: '化学（手语）', desc: '右手做试管摇晃', hand: '右手' },
+    { cat: '学科教育', zh: '历史（手语）', desc: '右手在肩前做翻页', hand: '右手' },
+    { cat: '学科教育', zh: '地理（手语）', desc: '右手在左手掌心画地图', hand: '双手' },
+
+    // ---- 方位 继续扩充 ----
+    { cat: '方位', zh: '这里', desc: '右手掌心向下指此处', hand: '右手' },
+    { cat: '方位', zh: '那里', desc: '右手掌心向下指远处', hand: '右手' },
+    { cat: '方位', zh: '前面', desc: '右手掌心向前指', hand: '右手' },
+    { cat: '方位', zh: '后面', desc: '右手掌心向后指', hand: '右手' },
+    { cat: '方位', zh: '左边', desc: '右手掌心向左指', hand: '右手' },
+    { cat: '方位', zh: '右边', desc: '右手掌心向右指', hand: '右手' },
+
+    // ---- 疑问词 继续扩充 ----
+    { cat: '疑问词', zh: '干嘛', desc: '右手掌心向上在身前摊开', hand: '右手' },
+    { cat: '疑问词', zh: '好不好', desc: '右手先竖拇指再指对方', hand: '右手' },
+    { cat: '疑问词', zh: '对不对', desc: '右手先竖食指再摆手', hand: '右手' },
+
+    // ---- 时间词 继续扩充 ----
+    { cat: '时间词', zh: '黎明', desc: '右手在眼前画天亮状', hand: '右手' },
+    { cat: '时间词', zh: '上午', desc: '右手掌心在左肩位置', hand: '右手' },
+    { cat: '时间词', zh: '下午（手语）', desc: '右手掌心在腰部位置', hand: '右手' },
+    { cat: '时间词', zh: '傍晚', desc: '右手掌心在夕阳位置', hand: '右手' },
+    { cat: '时间词', zh: '深夜', desc: '右手掌心在深夜位置', hand: '右手' },
+    { cat: '时间词', zh: '节气', desc: '右手在眼前画节气变化', hand: '右手' },
+
+    // ---- 形容词 继续扩充 ----
+    { cat: '形容词', zh: '美丽', desc: '右手在脸侧画美状', hand: '右手' },
+    { cat: '形容词', zh: '丑', desc: '右手在脸侧画丑状', hand: '右手' },
+    { cat: '形容词', zh: '胖', desc: '双手在身体两侧拍', hand: '双手' },
+    { cat: '形容词', zh: '瘦', desc: '右手在身前画细线', hand: '右手' },
+    { cat: '形容词', zh: '高', desc: '右手掌心向上高举', hand: '右手' },
+    { cat: '形容词', zh: '低', desc: '右手掌心向下压低', hand: '右手' },
+    { cat: '形容词', zh: '长', desc: '双手掌心拉开距离', hand: '双手' },
+    { cat: '形容词', zh: '短', desc: '右手拇指食指捏合小量', hand: '右手' },
+    { cat: '形容词', zh: '快', desc: '右手快速向前挥', hand: '右手' },
+    { cat: '形容词', zh: '慢', desc: '右手慢慢向前挥', hand: '右手' },
+
+    // ---- 常用场景 继续扩充 ----
+    { cat: '常用场景', zh: '你好（正式）', desc: '右手食指中指并拢点头', hand: '右手' },
+    { cat: '常用场景', zh: '谢谢（正式）', desc: '右手掌心从唇前向外推', hand: '右手' },
+    { cat: '常用场景', zh: '对不起（手语）', desc: '右手握拳在胸前', hand: '右手' },
+    { cat: '常用场景', zh: '没关系（手语）', desc: '右手掌心向外摆', hand: '右手' },
+    { cat: '常用场景', zh: '请坐', desc: '右手掌心向下压', hand: '右手' },
+    { cat: '常用场景', zh: '请进', desc: '右手掌心向内请', hand: '右手' },
+    { cat: '常用场景', zh: '打扰了', desc: '右手合十在胸前', hand: '双手' },
+    { cat: '常用场景', zh: '久仰大名', desc: '右手在胸前作揖', hand: '右手' },
+
+    // ---- 服饰穿搭 继续扩充 ----
+    { cat: '服饰穿搭', zh: '穿衣服', desc: '双手从肩膀向下拉', hand: '双手' },
+    { cat: '服饰穿搭', zh: '换衣服', desc: '右手在身前做换衣状', hand: '右手' },
+    { cat: '服饰穿搭', zh: '洗衣服', desc: '双手做搓洗动作', hand: '双手' },
+    { cat: '服饰穿搭', zh: '晒衣服', desc: '右手做晾衣动作', hand: '右手' },
+
+    // ---- 体育运动 继续扩充 ----
+    { cat: '体育运动', zh: '踢足球', desc: '右手做踢球动作', hand: '右手' },
+    { cat: '体育运动', zh: '打篮球', desc: '右手做投篮动作', hand: '右手' },
+    { cat: '体育运动', zh: '乒乓球（手语）', desc: '右手握拳做挥拍', hand: '右手' },
+    { cat: '体育运动', zh: '马拉松', desc: '双手做跑步动作', hand: '双手' },
+    { cat: '体育运动', zh: '拔河', desc: '双手握拳向后拉', hand: '双手' },
+
+    // ---- 数字单位 继续扩充 ----
+    { cat: '数字单位', zh: '两', desc: '右手食指中指并拢', hand: '右手' },
+    { cat: '数字单位', zh: '几', desc: '右手掌心向上在身前', hand: '右手' },
+    { cat: '数字单位', zh: '第一', desc: '右手食指竖起', hand: '右手' },
+    { cat: '数字单位', zh: '第二', desc: '右手食指中指并拢', hand: '右手' },
+
+    // ---- 社会交往 继续扩充 ----
+    { cat: '社会交往', zh: '你好（社交）', desc: '右手掌心向上致意', hand: '右手' },
+    { cat: '社会交往', zh: '合作（手语）', desc: '双手握拳在胸前碰', hand: '双手' },
+    { cat: '社会交往', zh: '谈判', desc: '双手掌心相对交替', hand: '双手' },
+    { cat: '社会交往', zh: '送礼', desc: '双手做捧物动作', hand: '双手' },
+    { cat: '社会交往', zh: '回礼', desc: '双手捧物回赠动作', hand: '双手' },
+
+    // ---- 科技网络 继续扩充 ----
+    { cat: '科技网络', zh: '上网（手语）', desc: '右手拇指食指做W状', hand: '右手' },
+    { cat: '科技网络', zh: '发邮件', desc: '右手拇指在掌心点', hand: '右手' },
+    { cat: '科技网络', zh: '视频通话', desc: '右手做视频框状', hand: '右手' },
+    { cat: '科技网络', zh: '扫码', desc: '右手做扫描动作', hand: '右手' },
+    { cat: '科技网络', zh: '转账', desc: '右手拇指食指做搓钱', hand: '右手' },
+
+    // ---- 家居生活 继续扩充 ----
+    { cat: '家居生活', zh: '做饭（手语）', desc: '右手做翻炒动作', hand: '右手' },
+    { cat: '家居生活', zh: '洗碗', desc: '右手在左手上擦洗', hand: '双手' },
+    { cat: '家居生活', zh: '拖地（手语）', desc: '双手做拖地动作', hand: '双手' },
+    { cat: '家居生活', zh: '倒垃圾', desc: '右手做提垃圾动作', hand: '右手' },
+    { cat: '家居生活', zh: '种花', desc: '右手做种花动作', hand: '右手' },
+
+    // ---- 宗教文化 继续扩充 ----
+    { cat: '宗教文化', zh: '春节（手语）', desc: '双手抱拳作揖', hand: '双手' },
+    { cat: '宗教文化', zh: '清明', desc: '右手做扫墓动作', hand: '右手' },
+    { cat: '宗教文化', zh: '端午（手语）', desc: '右手做包粽子动作', hand: '右手' },
+    { cat: '宗教文化', zh: '中秋（手语）', desc: '双手做圆月形状', hand: '双手' },
+    { cat: '宗教文化', zh: '国庆（手语）', desc: '右手五指张开升起', hand: '右手' },
+
+    // ---- 法律政治 继续扩充 ----
+    { cat: '法律政治', zh: '权利', desc: '右手掌心向上举起', hand: '右手' },
+    { cat: '法律政治', zh: '义务', desc: '右手掌心向下压', hand: '右手' },
+    { cat: '法律政治', zh: '违法', desc: '右手做打叉动作', hand: '右手' },
+    { cat: '法律政治', zh: '犯罪', desc: '右手在手腕画手铐', hand: '双手' },
+
+
+
+    // ========== v9.0 新增词条 ==========
+
+    // ---- 人称代词 新增 ----
+    { cat: '人称代词', zh: '彼此', desc: '双手食指互指', hand: '双手' },
+    { cat: '人称代词', zh: '别人/他人', desc: '右手食指在身前画弧指向侧面', hand: '右手' },
+    { cat: '人称代词', zh: '谁', desc: '右手食指在空中画问号形状', hand: '右手' },
+    { cat: '人称代词', zh: '每人', desc: '右手食指在空中画大弧线', hand: '右手' },
+
+    // ---- 问候礼貌 新增 ----
+    { cat: '问候礼貌', zh: '早安', desc: '右手掌心向上从下方弧形升起', hand: '右手' },
+    { cat: '问候礼貌', zh: '晚安', desc: '右手掌心向下弧形下降', hand: '右手' },
+    { cat: '问候礼貌', zh: '生日快乐', desc: '双手在胸前拍手后竖起拇指', hand: '双手' },
+    { cat: '问候礼貌', zh: '新年好', desc: '双手抱拳在胸前作揖', hand: '双手' },
+    { cat: '问候礼貌', zh: '恭喜', desc: '双手抱拳上下晃动', hand: '双手' },
+    { cat: '问候礼貌', zh: '请坐', desc: '右手掌心向下做按压动作', hand: '右手' },
+    { cat: '问候礼貌', zh: '请进', desc: '右手掌心向内做请入动作', hand: '右手' },
+    { cat: '问候礼貌', zh: '对不起', desc: '右手握拳在胸口画圆', hand: '右手' },
+
+    // ---- 是非否定 新增 ----
+    { cat: '是非否定', zh: '也许/可能', desc: '右手五指张开掌心向下左右倾斜', hand: '右手' },
+    { cat: '是非否定', zh: '一定/必须', desc: '右手食指和中指用力下点', hand: '右手' },
+    { cat: '是非否定', zh: '真的/确实', desc: '右手食指从嘴边向前推出', hand: '右手' },
+    { cat: '是非否定', zh: '假的', desc: '右手在嘴边左右摆动', hand: '右手' },
+    { cat: '是非否定', zh: '同意', desc: '右手竖起拇指点头', hand: '右手' },
+    { cat: '是非否定', zh: '反对', desc: '右手掌心向外推出', hand: '右手' },
+
+    // ---- 情感状态 新增 ----
+    { cat: '情感状态', zh: '感动', desc: '右手在胸口画圆后向前推出', hand: '右手' },
+    { cat: '情感状态', zh: '失望', desc: '右手掌心向下慢慢下降', hand: '右手' },
+    { cat: '情感状态', zh: '紧张', desc: '双手握拳在胸前紧贴', hand: '双手' },
+    { cat: '情感状态', zh: '放松', desc: '双手从胸前向外展开', hand: '双手' },
+    { cat: '情感状态', zh: '害羞', desc: '双手掌心捂脸', hand: '双手' },
+    { cat: '情感状态', zh: '骄傲', desc: '右手掌心按在胸口', hand: '右手' },
+    { cat: '情感状态', zh: '羡慕', desc: '右手食指指向对方后收回看向自己', hand: '右手' },
+    { cat: '情感状态', zh: '感恩', desc: '双手在胸前合十', hand: '双手' },
+
+    // ---- 家庭成员 新增 ----
+    { cat: '家庭成员', zh: '丈夫', desc: '右手拇指指向自己太阳穴', hand: '右手' },
+    { cat: '家庭成员', zh: '妻子', desc: '右手食指从下巴向下划', hand: '右手' },
+    { cat: '家庭成员', zh: '儿子', desc: '右手拇指从下巴向下伸出', hand: '右手' },
+    { cat: '家庭成员', zh: '女儿', desc: '右手拇指和食指捏耳垂', hand: '右手' },
+    { cat: '家庭成员', zh: '兄弟', desc: '右手食指和中指并拢竖起', hand: '右手' },
+    { cat: '家庭成员', zh: '姐妹', desc: '右手拇指和食指捏在一起', hand: '右手' },
+    { cat: '家庭成员', zh: '表亲', desc: '右手食指在鼻翼旁画线', hand: '右手' },
+    { cat: '家庭成员', zh: '侄子/外甥', desc: '右手拇指从太阳穴向旁边伸出', hand: '右手' },
+
+    // ---- 动作动词 新增 ----
+    { cat: '动作动词', zh: '跳', desc: '双手握拳向上跳起后落下', hand: '双手' },
+    { cat: '动作动词', zh: '跑步', desc: '双手握拳在胸前交替前后摆动', hand: '双手' },
+    { cat: '动作动词', zh: '游泳', desc: '双手掌心向下交替划水', hand: '双手' },
+    { cat: '动作动词', zh: '唱歌', desc: '右手食指在嘴边画弧线', hand: '右手' },
+    { cat: '动作动词', zh: '跳舞', desc: '双手在身侧交替转动', hand: '双手' },
+    { cat: '动作动词', zh: '画画', desc: '右手食指在空中做绘画动作', hand: '右手' },
+    { cat: '动作动词', zh: '写', desc: '右手食指在左手掌心写字', hand: '双手' },
+    { cat: '动作动词', zh: '打字', desc: '双手食指交替做按键动作', hand: '双手' },
+    { cat: '动作动词', zh: '拍照', desc: '双手拇指食指做方框状', hand: '双手' },
+    { cat: '动作动词', zh: '录音', desc: '右手食指指向嘴边做说话状', hand: '右手' },
+    { cat: '动作动词', zh: '开门', desc: '双手掌心相对向外推开', hand: '双手' },
+    { cat: '动作动词', zh: '关门', desc: '双手掌心相对向内合拢', hand: '双手' },
+    { cat: '动作动词', zh: '锁门', desc: '右手做钥匙转动动作', hand: '右手' },
+    { cat: '动作动词', zh: '敲', desc: '右手握拳在左手掌心敲击', hand: '双手' },
+    { cat: '动作动词', zh: '切/砍', desc: '右手掌心向下做切刀动作', hand: '右手' },
+    { cat: '动作动词', zh: '搅拌', desc: '右手握拳做搅拌动作', hand: '右手' },
+    { cat: '动作动词', zh: '擦', desc: '右手掌心在左手臂上来回擦', hand: '双手' },
+    { cat: '动作动词', zh: '折叠', desc: '双手掌心合拢后对折', hand: '双手' },
+    { cat: '动作动词', zh: '推', desc: '双手掌心向前推出', hand: '双手' },
+    { cat: '动作动词', zh: '拉', desc: '双手握拳向自己方向拉', hand: '双手' },
+    { cat: '动作动词', zh: '提', desc: '右手五指向下做提物动作', hand: '右手' },
+    { cat: '动作动词', zh: '扔', desc: '右手握拳向外甩出', hand: '右手' },
+    { cat: '动作动词', zh: '接', desc: '双手掌心向上做接物动作', hand: '双手' },
+    { cat: '动作动词', zh: '挂', desc: '右手食指勾住做悬挂动作', hand: '右手' },
+    { cat: '动作动词', zh: '修', desc: '右手食指和中指做拧螺丝动作', hand: '右手' },
+    { cat: '动作动词', zh: '种/种地', desc: '右手食指向下做播种动作', hand: '右手' },
+    { cat: '动作动词', zh: '采摘', desc: '右手拇指和食指捏合做摘取动作', hand: '右手' },
+
+    // ---- 颜色 新增 ----
+    { cat: '颜色', zh: '金色', desc: '右手拇指食指搓动后竖起', hand: '右手' },
+    { cat: '颜色', zh: '银色', desc: '右手在左手背上划过后亮出', hand: '双手' },
+    { cat: '颜色', zh: '粉红', desc: '右手食指从嘴唇向下划', hand: '右手' },
+    { cat: '颜色', zh: '深色', desc: '右手掌心向下压', hand: '右手' },
+    { cat: '颜色', zh: '浅色', desc: '右手掌心向上抬', hand: '右手' },
+    { cat: '颜色', zh: '透明', desc: '右手五指张开从眼前划过', hand: '右手' },
+
+    // ---- 食物饮料 新增 ----
+    { cat: '食物饮料', zh: '月饼', desc: '双手拇指食指做圆形后从嘴边推出', hand: '双手' },
+    { cat: '食物饮料', zh: '粽子', desc: '双手做包扎动作后从嘴边推出', hand: '双手' },
+    { cat: '食物饮料', zh: '火锅', desc: '右手在左手上方做翻滚动作', hand: '双手' },
+    { cat: '食物饮料', zh: '烧烤', desc: '右手食指在左手掌上来回翻动', hand: '双手' },
+    { cat: '食物饮料', zh: '豆浆', desc: '右手做磨豆浆动作后从嘴边推出', hand: '右手' },
+    { cat: '食物饮料', zh: '馒头', desc: '双手拇指食指做圆形', hand: '双手' },
+    { cat: '食物饮料', zh: '饺子', desc: '右手拇指食指捏合做捏饺子动作', hand: '右手' },
+    { cat: '食物饮料', zh: '包子', desc: '双手掌心相对做捏合动作', hand: '双手' },
+    { cat: '食物饮料', zh: '可乐', desc: '右手拇指按住食指后从嘴边推出', hand: '右手' },
+    { cat: '食物饮料', zh: '酸奶', desc: '右手做拧瓶盖动作后从嘴边推出', hand: '右手' },
+    { cat: '食物饮料', zh: '蛋糕', desc: '双手做切蛋糕动作', hand: '双手' },
+    { cat: '食物饮料', zh: '零食', desc: '右手拇指食指捏合放嘴边', hand: '右手' },
+    { cat: '食物饮料', zh: '调料', desc: '右手拇指食指捻搓后撒出', hand: '右手' },
+
+    // ---- 交通出行 新增 ----
+    { cat: '交通出行', zh: '自行车', desc: '双手做握把手蹬踏板动作', hand: '双手' },
+    { cat: '交通出行', zh: '货车', desc: '右手做大方向盘后双手做装货动作', hand: '双手' },
+    { cat: '交通出行', zh: '高铁/动车', desc: '右手食指中指在左手臂上快速滑动', hand: '双手' },
+    { cat: '交通出行', zh: '出租车', desc: '右手竖起食指做招手动作', hand: '右手' },
+    { cat: '交通出行', zh: '导航', desc: '右手食指在左手掌心画路线', hand: '双手' },
+    { cat: '交通出行', zh: '斑马线', desc: '右手在左手臂上做条纹状', hand: '双手' },
+
+    // ---- 自然天气 新增 ----
+    { cat: '自然天气', zh: '雾', desc: '双手五指张开在面前缓缓晃动', hand: '双手' },
+    { cat: '自然天气', zh: '冰', desc: '右手握拳在左手臂上做搓动', hand: '双手' },
+    { cat: '自然天气', zh: '地震', desc: '双手五指张开做上下抖动', hand: '双手' },
+    { cat: '自然天气', zh: '海', desc: '双手掌心向上做波浪动作', hand: '双手' },
+    { cat: '自然天气', zh: '河', desc: '右手食指从左到右画波浪线', hand: '右手' },
+    { cat: '自然天气', zh: '山', desc: '右手食指和中指从低到高画山峰', hand: '右手' },
+    { cat: '自然天气', zh: '岛', desc: '双手做弧形包围后中间竖起食指', hand: '双手' },
+    { cat: '自然天气', zh: '树', desc: '右手臂伸直竖起，左手在右手腕处', hand: '双手' },
+    { cat: '自然天气', zh: '花', desc: '右手五指张开在鼻下展开', hand: '右手' },
+    { cat: '自然天气', zh: '草', desc: '右手掌心向下从低到高伸直', hand: '右手' },
+
+    // ---- 身体部位 新增 ----
+    { cat: '身体部位', zh: '下巴', desc: '右手食指向下指下巴', hand: '右手' },
+    { cat: '身体部位', zh: '脖子', desc: '右手食指在脖子处画一圈', hand: '右手' },
+    { cat: '身体部位', zh: '肩膀', desc: '双手拍打自己肩膀', hand: '双手' },
+    { cat: '身体部位', zh: '手指', desc: '右手食指指自己左手手指', hand: '双手' },
+    { cat: '身体部位', zh: '手腕', desc: '右手握住自己左手手腕', hand: '双手' },
+    { cat: '身体部位', zh: '膝盖', desc: '右手拍打膝盖', hand: '右手' },
+
+    // ---- 医疗健康 新增 ----
+    { cat: '医疗健康', zh: '挂号', desc: '右手食指在左手臂上点数', hand: '双手' },
+    { cat: '医疗健康', zh: '住院', desc: '右手做睡觉动作后指身体', hand: '右手' },
+    { cat: '医疗健康', zh: '出院', desc: '右手从胸前向外走出', hand: '右手' },
+    { cat: '医疗健康', zh: '体检', desc: '右手从上到下扫过身体', hand: '右手' },
+    { cat: '医疗健康', zh: '针灸', desc: '右手食指和中指做刺入动作', hand: '右手' },
+    { cat: '医疗健康', zh: '理疗', desc: '右手掌心在左手臂上画圆', hand: '双手' },
+
+    // ---- 职业工作 新增 ----
+    { cat: '职业工作', zh: '厨师', desc: '右手做握锅铲翻炒动作', hand: '右手' },
+    { cat: '职业工作', zh: '司机', desc: '双手做握方向盘转动动作', hand: '双手' },
+    { cat: '职业工作', zh: '会计', desc: '右手在左手掌心做打算盘动作', hand: '双手' },
+    { cat: '职业工作', zh: '律师', desc: '右手食指在嘴边做发言状', hand: '右手' },
+    { cat: '职业工作', zh: '军人', desc: '右手食指中指并拢指太阳穴', hand: '右手' },
+    { cat: '职业工作', zh: '退休', desc: '右手从胸前向外推出后放下', hand: '右手' },
+    { cat: '职业工作', zh: '面试', desc: '右手食指在身前交替指向', hand: '右手' },
+
+    // ---- 地点场所 新增 ----
+    { cat: '地点场所', zh: '公园', desc: '右手在头顶做树叶展开动作', hand: '右手' },
+    { cat: '地点场所', zh: '超市', desc: '右手做推购物车动作', hand: '右手' },
+    { cat: '地点场所', zh: '图书馆', desc: '右手做翻书动作', hand: '右手' },
+    { cat: '地点场所', zh: '体育馆', desc: '双手握拳做投篮动作', hand: '双手' },
+    { cat: '地点场所', zh: '警察局', desc: '右手食指和中指指太阳穴', hand: '右手' },
+    { cat: '地点场所', zh: '邮局', desc: '右手做写信投递动作', hand: '右手' },
+    { cat: '地点场所', zh: '银行', desc: '右手做数钱动作', hand: '右手' },
+    { cat: '地点场所', zh: '厕所/卫生间', desc: '右手拇指和食指做T字形', hand: '右手' },
+
+    // ---- 动物 新增 ----
+    { cat: '动物', zh: '蜜蜂', desc: '右手食指在空中画八字', hand: '右手' },
+    { cat: '动物', zh: '蝴蝶', desc: '双手掌心向下做扇翅动作', hand: '双手' },
+    { cat: '动物', zh: '蜗牛', desc: '右手食指从后向前做螺旋', hand: '右手' },
+    { cat: '动物', zh: '乌龟', desc: '右手握拳拇指伸出做缩头状', hand: '右手' },
+    { cat: '动物', zh: '蛇', desc: '右手食指从下到上做波浪', hand: '右手' },
+    { cat: '动物', zh: '青蛙', desc: '双手掌心向前做跳起动作', hand: '双手' },
+    { cat: '动物', zh: '蚂蚁', desc: '右手食指在左手臂上爬行', hand: '双手' },
+    { cat: '动物', zh: '螃蟹', desc: '双手拇指食指做钳子开合', hand: '双手' },
+    { cat: '动物', zh: '天鹅', desc: '右手大拇指和四指弯曲做天鹅颈', hand: '右手' },
+    { cat: '动物', zh: '孔雀', desc: '右手在头顶展开五指', hand: '右手' },
+
+    // ---- 学科教育 新增 ----
+    { cat: '学科教育', zh: '几何', desc: '右手食指在空中画三角形', hand: '右手' },
+    { cat: '学科教育', zh: '化学', desc: '右手做试管摇晃动作', hand: '右手' },
+    { cat: '学科教育', zh: '生物', desc: '右手食指和中指在左手臂上爬行', hand: '双手' },
+    { cat: '学科教育', zh: '历史', desc: '右手从肩向前做翻页动作', hand: '右手' },
+    { cat: '学科教育', zh: '地理', desc: '右手在左手掌心画地图', hand: '双手' },
+    { cat: '学科教育', zh: '体育', desc: '双手握拳做跑步姿势', hand: '双手' },
+    { cat: '学科教育', zh: '音乐', desc: '右手食指在空中做指挥动作', hand: '右手' },
+    { cat: '学科教育', zh: '美术', desc: '右手食指在空中做绘画动作', hand: '右手' },
+
+    // ---- 方位 新增 ----
+    { cat: '方位', zh: '中间', desc: '右手食指在身体正前方点一下', hand: '右手' },
+    { cat: '方位', zh: '拐角', desc: '右手食指做直角转弯动作', hand: '右手' },
+    { cat: '方位', zh: '对面', desc: '右手食指指向前方后翻转', hand: '右手' },
+    { cat: '方位', zh: '附近', desc: '右手拇指和食指靠近', hand: '右手' },
+
+    // ---- 疑问词 新增 ----
+    { cat: '疑问词', zh: '为什么', desc: '右手食指在额头画问号', hand: '右手' },
+    { cat: '疑问词', zh: '怎么样', desc: '右手掌心向上做称量状', hand: '右手' },
+    { cat: '疑问词', zh: '哪', desc: '右手食指在空中画圈指向', hand: '右手' },
+    { cat: '疑问词', zh: '多少', desc: '右手食指和中指做弹算珠动作', hand: '右手' },
+
+    // ---- 时间词 新增 ----
+    { cat: '时间词', zh: '今天', desc: '右手食指向下指前方', hand: '右手' },
+    { cat: '时间词', zh: '明天', desc: '右手食指从嘴边向前推出', hand: '右手' },
+    { cat: '时间词', zh: '后天', desc: '右手食指从嘴边推出两次', hand: '右手' },
+    { cat: '时间词', zh: '昨天', desc: '右手食指从身前向后指', hand: '右手' },
+    { cat: '时间词', zh: '前天', desc: '右手食指向后指两次', hand: '右手' },
+    { cat: '时间词', zh: '早上', desc: '右手掌心向上从下方弧形升起', hand: '右手' },
+    { cat: '时间词', zh: '中午', desc: '右手掌心向下在头顶处', hand: '右手' },
+    { cat: '时间词', zh: '下午', desc: '右手从头顶向右下方移动', hand: '右手' },
+    { cat: '时间词', zh: '半夜', desc: '右手食指指向天空月亮方向', hand: '右手' },
+    { cat: '时间词', zh: '周末', desc: '右手食指在左手臂上画弧后竖起', hand: '双手' },
+
+    // ---- 形容词 新增 ----
+    { cat: '形容词', zh: '聪明', desc: '右手食指在太阳穴轻点后竖起', hand: '右手' },
+    { cat: '形容词', zh: '笨', desc: '右手掌心在额头上拍一下', hand: '右手' },
+    { cat: '形容词', zh: '干净', desc: '双手掌心在胸前做清扫动作', hand: '双手' },
+    { cat: '形容词', zh: '脏', desc: '右手在鼻前挥手做嫌弃状', hand: '右手' },
+    { cat: '形容词', zh: '整齐', desc: '双手掌心向下做对齐动作', hand: '双手' },
+    { cat: '形容词', zh: '乱', desc: '双手五指张开做交叉乱搅', hand: '双手' },
+    { cat: '形容词', zh: '安全', desc: '双手掌心向下做护住状', hand: '双手' },
+    { cat: '形容词', zh: '危险', desc: '右手食指做警告动作', hand: '右手' },
+    { cat: '形容词', zh: '容易', desc: '右手掌心向下轻松滑过', hand: '右手' },
+    { cat: '形容词', zh: '困难/难', desc: '双手握拳紧握后推出', hand: '双手' },
+    { cat: '形容词', zh: '重要', desc: '右手拇指在胸口按压', hand: '右手' },
+    { cat: '形容词', zh: '普通/一般', desc: '右手掌心向下在胸前平移', hand: '右手' },
+    { cat: '形容词', zh: '特别', desc: '右手食指竖起后做强调状', hand: '右手' },
+
+    // ---- 常用场景 新增 ----
+    { cat: '常用场景', zh: '等一下', desc: '右手食指竖起做等待手势', hand: '右手' },
+    { cat: '常用场景', zh: '没关系', desc: '右手掌心向外摆动两次', hand: '右手' },
+    { cat: '常用场景', zh: '太好了', desc: '双手竖起拇指', hand: '双手' },
+    { cat: '常用场景', zh: '不客气', desc: '右手食指在嘴边左右摇动', hand: '右手' },
+    { cat: '常用场景', zh: '麻烦你', desc: '双手合十做请求动作', hand: '双手' },
+    { cat: '常用场景', zh: '别客气', desc: '右手掌心向外摆动', hand: '右手' },
+    { cat: '常用场景', zh: '祝福', desc: '双手在胸前合十后推出', hand: '双手' },
+    { cat: '常用场景', zh: '道歉', desc: '右手放在胸前做鞠躬', hand: '右手' },
+
+    // ========== v9.0 新增分类 ==========
+
+    // ---- 服饰穿搭 (新增分类) ----
+    { cat: '服饰穿搭', zh: '衣服', desc: '双手从肩膀向下拉', hand: '双手' },
+    { cat: '服饰穿搭', zh: '裤子', desc: '双手在腿上从上向下拍', hand: '双手' },
+    { cat: '服饰穿搭', zh: '裙子', desc: '双手掌心向下从腰部展开', hand: '双手' },
+    { cat: '服饰穿搭', zh: '鞋', desc: '右手食指指向脚部', hand: '右手' },
+    { cat: '服饰穿搭', zh: '帽子', desc: '右手在头顶做戴帽动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '袜子', desc: '右手在脚踝处做拉袜子动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '手套', desc: '右手做戴手套动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '围巾', desc: '右手在脖子处做缠绕动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '眼镜', desc: '右手拇指和食指做圆圈放在眼前', hand: '右手' },
+    { cat: '服饰穿搭', zh: '手表', desc: '右手食指指向左手腕', hand: '双手' },
+    { cat: '服饰穿搭', zh: '包', desc: '右手做提包动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '领带', desc: '右手在胸前从上到下拉', hand: '右手' },
+    { cat: '服饰穿搭', zh: '拉链', desc: '右手拇指和食指做拉链动作', hand: '右手' },
+    { cat: '服饰穿搭', zh: '扣子', desc: '右手拇指和食指做扣扣子动作', hand: '右手' },
+
+    // ---- 体育运动 (新增分类) ----
+    { cat: '体育运动', zh: '足球', desc: '右手做踢球动作', hand: '右手' },
+    { cat: '体育运动', zh: '篮球', desc: '双手做投篮动作', hand: '双手' },
+    { cat: '体育运动', zh: '排球', desc: '双手掌心向上做托球动作', hand: '双手' },
+    { cat: '体育运动', zh: '乒乓球', desc: '右手握拳做挥拍动作', hand: '右手' },
+    { cat: '体育运动', zh: '羽毛球', desc: '右手做高举挥拍动作', hand: '右手' },
+    { cat: '体育运动', zh: '网球', desc: '右手做大弧度挥拍动作', hand: '右手' },
+    { cat: '体育运动', zh: '游泳', desc: '双手掌心向下交替划水', hand: '双手' },
+    { cat: '体育运动', zh: '跳水', desc: '双手从高处向下跳', hand: '双手' },
+    { cat: '体育运动', zh: '滑冰', desc: '双手交替向外侧推', hand: '双手' },
+    { cat: '体育运动', zh: '滑雪', desc: '双手握拳做持杆动作', hand: '双手' },
+    { cat: '体育运动', zh: '跑步', desc: '双手握拳在胸前交替前后摆动', hand: '双手' },
+    { cat: '体育运动', zh: '跳绳', desc: '双手做握绳摇跳动作', hand: '双手' },
+    { cat: '体育运动', zh: '武术', desc: '右手握拳向前冲拳', hand: '右手' },
+    { cat: '体育运动', zh: '瑜伽', desc: '双手在胸前合十', hand: '双手' },
+    { cat: '体育运动', zh: '健身房', desc: '双手握拳做举重动作', hand: '双手' },
+    { cat: '体育运动', zh: '胜负', desc: '右手先竖拇指再拇指向下', hand: '右手' },
+    { cat: '体育运动', zh: '冠军', desc: '右手高举做举奖杯动作', hand: '右手' },
+    { cat: '体育运动', zh: '比赛', desc: '双手掌心相对做对抗状', hand: '双手' },
+
+    // ---- 数字单位 (新增分类) ----
+    { cat: '数字单位', zh: '百', desc: '右手食指从左肩划到右肩', hand: '右手' },
+    { cat: '数字单位', zh: '千', desc: '右手食指从额头划到胸前', hand: '右手' },
+    { cat: '数字单位', zh: '万', desc: '右手在左手背上点一下后推出', hand: '双手' },
+    { cat: '数字单位', zh: '元/块', desc: '右手拇指和食指做搓钱动作', hand: '右手' },
+    { cat: '数字单位', zh: '角/毛', desc: '右手拇指和食指做小钱动作', hand: '右手' },
+    { cat: '数字单位', zh: '分', desc: '右手食指在左手掌心点一下', hand: '双手' },
+    { cat: '数字单位', zh: '个', desc: '右手食指竖起', hand: '右手' },
+    { cat: '数字单位', zh: '斤', desc: '右手拇指食指在左手臂上做称量', hand: '双手' },
+    { cat: '数字单位', zh: '公斤', desc: '双手做端重物动作', hand: '双手' },
+    { cat: '数字单位', zh: '米', desc: '双手掌心相对拉开距离', hand: '双手' },
+    { cat: '数字单位', zh: '厘米', desc: '右手拇指和食指捏合微开', hand: '右手' },
+    { cat: '数字单位', zh: '公里', desc: '右手食指向前方远处指', hand: '右手' },
+    { cat: '数字单位', zh: '小时', desc: '右手食指在左手腕处画圈', hand: '双手' },
+    { cat: '数字单位', zh: '分钟', desc: '右手食指在左手腕处点一下', hand: '双手' },
+    { cat: '数字单位', zh: '秒', desc: '右手食指快速在空中点一下', hand: '右手' },
+    { cat: '数字单位', zh: '天', desc: '右手食指从左到右画弧线', hand: '右手' },
+    { cat: '数字单位', zh: '月', desc: '右手食指在空中画月牙', hand: '右手' },
+    { cat: '数字单位', zh: '年', desc: '右手食指在左手腕处画一圈', hand: '双手' },
+
+    // ---- 社会交往 (新增分类) ----
+    { cat: '社会交往', zh: '认识', desc: '右手食指指向自己后指向对方', hand: '右手' },
+    { cat: '社会交往', zh: '介绍', desc: '右手在身前交替指向', hand: '右手' },
+    { cat: '社会交往', zh: '聊天', desc: '右手食指在嘴边交替指', hand: '右手' },
+    { cat: '社会交往', zh: '约会', desc: '右手食指在左手掌心点时间', hand: '双手' },
+    { cat: '社会交往', zh: '分手', desc: '双手掌心向外各向两侧分开', hand: '双手' },
+    { cat: '社会交往', zh: '结婚', desc: '双手食指并拢后分开再合拢', hand: '双手' },
+    { cat: '社会交往', zh: '离婚', desc: '双手食指并拢后向外分开', hand: '双手' },
+    { cat: '社会交往', zh: '吵架', desc: '双手食指在嘴边交替指', hand: '双手' },
+    { cat: '社会交往', zh: '和好', desc: '双手掌心相对合拢', hand: '双手' },
+    { cat: '社会交往', zh: '感谢', desc: '右手掌心从嘴前推出', hand: '右手' },
+    { cat: '社会交往', zh: '道歉', desc: '右手放在胸口后做鞠躬', hand: '右手' },
+    { cat: '社会交往', zh: '原谅', desc: '右手掌心向外做摆手动作', hand: '右手' },
+    { cat: '社会交往', zh: '信任', desc: '右手放在胸口', hand: '右手' },
+    { cat: '社会交往', zh: '合作', desc: '双手握拳在胸前碰拳', hand: '双手' },
+    { cat: '社会交往', zh: '邀请', desc: '右手掌心向内做请入动作', hand: '右手' },
+    { cat: '社会交往', zh: '拒绝', desc: '右手掌心向外推出', hand: '右手' },
+    { cat: '社会交往', zh: '同意', desc: '右手竖起拇指', hand: '右手' },
+
+    // ---- 科技网络 (新增分类) ----
+    { cat: '科技网络', zh: '电脑/计算机', desc: '双手食指在空中做打字动作', hand: '双手' },
+    { cat: '科技网络', zh: '手机', desc: '右手拇指和食指做矩形放耳边', hand: '右手' },
+    { cat: '科技网络', zh: '电视', desc: '右手拇指和食指做矩形放眼前', hand: '右手' },
+    { cat: '科技网络', zh: '网络', desc: '右手五指张开从中心向外展开', hand: '右手' },
+    { cat: '科技网络', zh: 'WiFi', desc: '右手食指从下向上做波浪', hand: '右手' },
+    { cat: '科技网络', zh: '密码', desc: '右手食指在左手掌心做输入', hand: '双手' },
+    { cat: '科技网络', zh: '消息/信息', desc: '右手食指从嘴边向前推出', hand: '右手' },
+    { cat: '科技网络', zh: '视频', desc: '右手拇指和食指做矩形后点一下', hand: '右手' },
+    { cat: '科技网络', zh: '照片', desc: '右手拇指和食指做方框后做咔嚓状', hand: '右手' },
+    { cat: '科技网络', zh: '发送', desc: '右手食指向前推出', hand: '右手' },
+    { cat: '科技网络', zh: '搜索', desc: '右手食指在空中画放大镜', hand: '右手' },
+    { cat: '科技网络', zh: '下载', desc: '右手食指向下拉动', hand: '右手' },
+    { cat: '科技网络', zh: '上传', desc: '右手食指向上推出', hand: '右手' },
+    { cat: '科技网络', zh: '充电', desc: '右手食指插入左手握拳中', hand: '双手' },
+    { cat: '科技网络', zh: '相机', desc: '双手拇指和食指做方框在眼前', hand: '双手' },
+    { cat: '科技网络', zh: '耳机', desc: '右手拇指和食指放在耳朵上', hand: '右手' },
+    { cat: '科技网络', zh: '微信', desc: '右手拇指和食指做聊天框后点头', hand: '右手' },
+
+    // ---- 家居生活 (新增分类) ----
+    { cat: '家居生活', zh: '家', desc: '双手指尖相对做屋顶形状', hand: '双手' },
+    { cat: '家居生活', zh: '门', desc: '右手在身侧做开门动作', hand: '右手' },
+    { cat: '家居生活', zh: '窗户', desc: '双手拇指和食指做方框', hand: '双手' },
+    { cat: '家居生活', zh: '床', desc: '双手掌心并拢侧放做睡觉状', hand: '双手' },
+    { cat: '家居生活', zh: '桌子', desc: '右手掌心向下平放', hand: '右手' },
+    { cat: '家居生活', zh: '椅子', desc: '右手食指向下指后弯曲', hand: '右手' },
+    { cat: '家居生活', zh: '沙发', desc: '双手掌心向下做宽座位状', hand: '双手' },
+    { cat: '家居生活', zh: '灯', desc: '右手在头顶上方亮出', hand: '右手' },
+    { cat: '家居生活', zh: '空调', desc: '右手在上方做吹风动作', hand: '右手' },
+    { cat: '家居生活', zh: '冰箱', desc: '双手做开门动作后双手抱住发抖', hand: '双手' },
+    { cat: '家居生活', zh: '洗衣机', desc: '双手做圆圈转动动作', hand: '双手' },
+    { cat: '家居生活', zh: '电视遥控', desc: '右手拇指在掌心上按', hand: '右手' },
+    { cat: '家居生活', zh: '钥匙', desc: '右手做钥匙开锁动作', hand: '右手' },
+    { cat: '家居生活', zh: '垃圾', desc: '右手做捏鼻子后扔出', hand: '右手' },
+    { cat: '家居生活', zh: '扫地', desc: '右手做握扫把扫地动作', hand: '右手' },
+    { cat: '家居生活', zh: '拖地', desc: '双手握拳做左右拖动', hand: '双手' },
+    { cat: '家居生活', zh: '做饭', desc: '右手做握锅铲翻炒动作', hand: '右手' },
+    { cat: '家居生活', zh: '洗澡', desc: '双手在身体上做擦洗动作', hand: '双手' },
+
+    // ---- 宗教文化 (新增分类) ----
+    { cat: '宗教文化', zh: '中国', desc: '右手食指从左肩划到右肩', hand: '右手' },
+    { cat: '宗教文化', zh: '北京', desc: '右手食指指向头顶前方', hand: '右手' },
+    { cat: '宗教文化', zh: '春节', desc: '双手抱拳做作揖动作', hand: '双手' },
+    { cat: '宗教文化', zh: '中秋', desc: '双手做圆月形状', hand: '双手' },
+    { cat: '宗教文化', zh: '端午', desc: '右手做包粽子动作', hand: '右手' },
+    { cat: '宗教文化', zh: '元宵', desc: '右手做吃汤圆动作', hand: '右手' },
+    { cat: '宗教文化', zh: '国庆', desc: '右手五指张开从胸前升起', hand: '右手' },
+    { cat: '宗教文化', zh: ' Christmas/圣诞', desc: '右手在头顶做星星状', hand: '右手' },
+    { cat: '宗教文化', zh: '佛', desc: '双手在胸前合十', hand: '双手' },
+    { cat: '宗教文化', zh: '教堂', desc: '双手指尖在头顶合拢做尖顶', hand: '双手' },
+    { cat: '宗教文化', zh: '清真', desc: '右手从额头向下摸到胸前', hand: '右手' },
+    { cat: '宗教文化', zh: '传统', desc: '右手从身前向后画弧线', hand: '右手' },
+    { cat: '宗教文化', zh: '现代', desc: '右手食指从后向前推出', hand: '右手' },
+
+    // ---- 法律政治 (新增分类) ----
+    { cat: '法律政治', zh: '法律', desc: '右手食指和中指并拢竖起', hand: '右手' },
+    { cat: '法律政治', zh: '合同', desc: '双手掌心相对合拢后签字', hand: '双手' },
+    { cat: '法律政治', zh: '签字', desc: '右手食指在左手掌心写', hand: '双手' },
+    { cat: '法律政治', zh: '身份证', desc: '右手食指指向自己', hand: '右手' },
+    { cat: '法律政治', zh: '护照', desc: '右手做翻开本子动作', hand: '右手' },
+    { cat: '法律政治', zh: '报警', desc: '右手做打电话后指110', hand: '右手' },
+    { cat: '法律政治', zh: '偷', desc: '右手四指弯曲做偷取动作', hand: '右手' },
+    { cat: '法律政治', zh: '警察', desc: '右手食指和中指指太阳穴', hand: '右手' },
+    { cat: '法律政治', zh: '罚款', desc: '右手做从口袋掏钱动作', hand: '右手' },
+    { cat: '法律政治', zh: '投票', desc: '右手握拳竖起拇指后放下', hand: '右手' },
+
+];
+
+// ========== State ==========
+let isRecording = false;
+let ttsEnabled = true;
+let subtitleEnabled = true;
+let isFrontCamera = true;
+let cameraStream = null;
+let lastSpoken = '';
+let lastUpdateTime = 0;
+const debounceMs = 1500;
+let animFrameId = null;
+let gestureRecognizer = null;
+let modelReady = false;
+let modelDelegate = 'CPU'; // track actual delegate used
+let lastVideoTime = -1;
+let fpsFrames = 0;
+let fpsLast = 0;
+const gestureSequence = [];
+const MAX_SEQ_DISPLAY = 5;
+
+// ========== Init ==========
+window.addEventListener('DOMContentLoaded', () => {
+    renderGestureGuide();
+    loadSettings();
+    initGestureRecognizer();
+});
+
+// ========== Render gesture guide on home ==========
+function renderGestureGuide() {
+    const guide = document.getElementById('gestureGuide');
+    guide.innerHTML = Object.entries(GESTURE_MAP)
+        .filter(([k]) => k !== 'None')
+        .map(([k, v]) => `<div style="background:var(--surface-alt);border-radius:var(--radius-sm);padding:8px 12px;display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--border);">
+            <span>${v.emoji}</span><span style="color:var(--on-surface-variant);">${v.zh}</span>
+        </div>`).join('');
+    document.getElementById('dictCount').textContent = CHINESE_SIGN_DICT.length;
+}
+
+// ========== Dictionary ==========
+let dictCurrentCat = 'all';
+
+window.setDictCat = function(btn, cat) {
+    dictCurrentCat = cat;
+    document.querySelectorAll('#dictTabs .lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterDictionary();
+};
+
+window.filterDictionary = function() {
+    const query = (document.getElementById('dictSearch').value || '').trim().toLowerCase();
+    const list = document.getElementById('dictList');
+
+    let filtered = CHINESE_SIGN_DICT;
+    if (dictCurrentCat !== 'all') {
+        filtered = filtered.filter(d => d.cat === dictCurrentCat);
+    }
+    if (query) {
+        filtered = filtered.filter(d =>
+            d.zh.toLowerCase().includes(query) ||
+            d.desc.toLowerCase().includes(query) ||
+            d.cat.toLowerCase().includes(query)
+        );
+    }
+
+    if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state"><div class="ei">&#128269;</div><p>没有找到匹配的手语</p><p class="sub">试试其他关键词</p></div>';
+        return;
+    }
+
+    let lastCat = '';
+    let html = '';
+    const trainedWords = getTrainedWords();
+    // count by category for display
+    const catCounts = {};
+    for (const d of filtered) {
+        catCounts[d.cat] = (catCounts[d.cat] || 0) + 1;
+    }
+    for (const d of filtered) {
+        if (d.cat !== lastCat) {
+            lastCat = d.cat;
+            const icon = getCatEmoji(d.cat);
+            html += `<div class="section-label" style="margin-top:8px;padding-left:4px;">${icon} ${d.cat}（${catCounts[d.cat]}）</div>`;
+        }
+        const isTrained = trainedWords.has(d.zh);
+        const icon = getCatEmoji(d.cat);
+        const safeIdx = filtered.indexOf(d);
+        html += `<div class="history-item animate-fadeIn">
+            <div class="h-icon">${icon}</div>
+            <div style="flex:1;">
+                <div class="h-text">${d.zh} ${isTrained ? '<span class="trained-badge">&#9989; 已训练</span>' : ''}</div>
+                <div style="font-size:13px;color:var(--on-surface-variant);margin-top:4px;line-height:1.5;">${d.desc}</div>
+                <div class="h-meta"><span class="lang-tag">${d.hand}</span><span style="color:var(--on-surface-tertiary);">${d.cat}</span></div>
+            </div>
+            <button class="practice-entry-btn" data-dict-idx="${safeIdx}">${isTrained ? '&#128260; 重练' : '&#127919; 练习'}</button>
+        </div>`;
+    }
+    list.innerHTML = html;
+    // Event delegation: use data attribute to avoid onclick string injection issues
+    list.querySelectorAll('[data-dict-idx]').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const idx = parseInt(this.getAttribute('data-dict-idx'));
+            const d = filtered[idx];
+            if (d) openPractice(d.zh, d.desc, d.hand, d.cat);
+        });
+    });
+};
+
+// ========== Help Documents ==========
+let helpCurrentTab = 'manual';
+
+window.setHelpTab = function(btn, tab) {
+    helpCurrentTab = tab;
+    document.querySelectorAll('#helpTabs .lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('helpContent').innerHTML = HELP_DOCS[tab] || '<div class="empty-state"><p>文档加载失败</p></div>';
+};
+
+window.showPage = function(name) {
+    if (name === 'camera') { openCamera(); return; }
+    if (name === 'history') renderHistory();
+    if (name === 'dictionary') { filterDictionary(); }
+    if (name === 'help') { document.getElementById('helpContent').innerHTML = HELP_DOCS[helpCurrentTab] || ''; }
+    if (name === 'settings') loadSettings();
+    if (name === 'training') renderTrainingList();
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+};
+
+// ========== MediaPipe Gesture Recognizer ==========
+async function initGestureRecognizer() {
+    const banner = document.getElementById('modelBanner');
+    const bannerText = document.getElementById('modelBannerText');
+    const bannerDetail = document.getElementById('modelBannerDetail');
+
+    const updateBanner = (status, text, detail) => {
+        banner.className = 'model-banner ' + status;
+        bannerText.textContent = text;
+        if (detail) bannerDetail.textContent = detail;
+    };
+
+    // Step 1: Load WASM from local assets
+    updateBanner('loading', '正在加载 AI 引擎...', `MediaPipe Tasks Vision v${MP_VERSION}`);
+
+    try {
+        bannerDetail.textContent = `加载 WASM runtime (v${MP_VERSION})...`;
+
+        // 路径计算：HTML所在目录的 assets/ 子目录包含所有资源文件（WASM/模型/JS）
+        // PC端: HTML在web/下 → baseUrl = web/assets/
+        // APK端: HTML在assets/下 → baseUrl = assets/assets/ (file:///android_asset/assets/)
+        const pageDir = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+        const baseUrl = pageDir + 'assets';
+        const modelUrl = baseUrl + '/gesture_recognizer.task';
+        console.log('[INIT] pageDir:', pageDir);
+        console.log('[WASM] Loading from:', baseUrl);
+        console.log('[INIT] modelUrl:', modelUrl);
+
+        const vision = await FilesetResolver.forVisionTasks(baseUrl);
+        console.log('[WASM] Loaded successfully');
+
+        // Step 2: Pre-load model file via XHR (more reliable than fetch for file:// in Android WebView)
+        bannerDetail.textContent = '正在加载手势识别模型...';
+        let modelBuffer;
+        try {
+            modelBuffer = await new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', modelUrl, true);
+                xhr.responseType = 'arraybuffer';
+                xhr.onload = function() {
+                    if (xhr.status === 200 || xhr.status === 0) {
+                        console.log('[MODEL] Loaded via XHR, size:', xhr.response.byteLength);
+                        resolve(new Uint8Array(xhr.response));
+                    } else {
+                        reject(new Error('XHR failed: status ' + xhr.status));
+                    }
+                };
+                xhr.onerror = function() { reject(new Error('XHR network error')); };
+                xhr.send();
+            });
+        } catch (xhrErr) {
+            // Fallback: try fetch
+            console.warn('[MODEL] XHR failed, trying fetch:', xhrErr.message);
+            bannerDetail.textContent = '正在加载手势识别模型(fetch)...';
+            const resp = await fetch(modelUrl);
+            if (!resp.ok) throw new Error('Fetch failed: ' + resp.status + ' ' + modelUrl);
+            const ab = await resp.arrayBuffer();
+            modelBuffer = new Uint8Array(ab);
+            console.log('[MODEL] Loaded via fetch, size:', modelBuffer.byteLength);
+        }
+
+        // Step 3: Try GPU first, fallback to CPU
+        const useGPU = localStorage.getItem('setting_gpu') !== 'false';
+        const numHands = parseInt(localStorage.getItem('setting_maxHands') || '2');
+
+        // Try requested delegate first - use modelAssetBuffer instead of modelAssetPath
+        let createError = null;
+        for (const delegate of (useGPU ? ['GPU', 'CPU'] : ['CPU'])) {
+            try {
+                bannerDetail.textContent = `尝试 ${delegate} 推理...`;
+                gestureRecognizer = await GestureRecognizer.createFromOptions(vision, {
+                    baseOptions: {
+                        modelAssetBuffer: modelBuffer,
+                        delegate: delegate,
+                    },
+                    numHands: numHands,
+                    runningMode: 'VIDEO',
+                });
+                modelDelegate = delegate;
+                createError = null;
+                break;
+            } catch (err) {
+                createError = err;
+                console.warn(`Delegate ${delegate} failed:`, err.message, err.stack);
+            }
+        }
+
+        if (!gestureRecognizer) {
+            throw createError || new Error('Failed to create GestureRecognizer with any delegate');
+        }
+
+        modelReady = true;
+        const gestureCount = Object.keys(GESTURE_MAP).filter(k => k !== 'None').length;
+        updateBanner('ready',
+            '\u2713 AI 模型加载完成（双手模式）',
+            `MediaPipe v${MP_VERSION} | ${modelDelegate} | ${numHands}只手 | ${gestureCount}种MP手势 + 动态手势 + ${CHINESE_SIGN_DICT.filter(d=>d.cat==='词语').length}词自定义词典`
+        );
+        showToast('AI 模型就绪 (' + modelDelegate + ', 双手模式)');
+
+    } catch (err) {
+        console.error('Model load error:', err);
+        // 提取关键错误信息用于展示
+        const errMsg = err.message || String(err);
+        const errStack = (err.stack || '').split('\n').slice(0, 3).join('<br>');
+        console.error('Stack:', err.stack);
+        updateBanner('error',
+            '模型加载失败',
+            errMsg.length > 120 ? errMsg.substring(0, 120) + '...' : errMsg
+        );
+        // Detailed debug info for developers
+        bannerDetail.innerHTML += `<br><small style="opacity:0.7">Stack: ${errStack}</small>`
+            + '<br><a href="#" onclick="runDiagnostics();return false;" style="color:inherit;text-decoration:underline;">点击查看诊断信息</a>'
+            + '<br><a href="#" onclick="location.reload();return false;" style="color:inherit;text-decoration:underline;">点击刷新重试</a>';
+    }
+}
+
+function showPageDirect(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+}
+
+// ========== Camera ==========
+window.openCamera = async function() {
+    showPageDirect('camera');
+    const video = document.getElementById('cameraVideo');
+    const status = document.getElementById('cameraStatus');
+    const subText = document.getElementById('cameraSubText');
+    status.classList.remove('hidden');
+    status.querySelector('.status-spinner').style.display = '';
+
+    if (!modelReady) {
+        subText.textContent = 'AI 模型尚未加载完成，请稍候...';
+        const check = setInterval(() => {
+            if (modelReady) {
+                clearInterval(check);
+                subText.textContent = '';
+            }
+        }, 500);
+    } else {
+        subText.textContent = '';
+    }
+
+    try {
+        if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
+
+        const constraints = {
+            video: {
+                facingMode: isFrontCamera ? 'user' : 'environment',
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            },
+            audio: false
+        };
+
+        cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = cameraStream;
+        video.className = isFrontCamera ? 'mirrored' : '';
+
+        video.onloadedmetadata = () => {
+            video.play();
+            status.classList.add('hidden');
+            syncCanvasSize();
+        };
+
+        // Keep canvas pixel size synced with container for crisp rendering
+        window.addEventListener('resize', syncCanvasSize);
+
+        function syncCanvasSize() {
+            const canvas = document.getElementById('landmarkCanvas');
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        updateSubtitle('', false);
+    } catch (err) {
+        status.querySelector('.status-text').textContent = '摄像头访问失败';
+        subText.textContent = err.message || '请允许摄像头权限后重试';
+        status.querySelector('.status-spinner').style.display = 'none';
+    }
+};
+
+window.closeCamera = function() {
+    if (isRecording) toggleRecording();
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+    const canvas = document.getElementById('landmarkCanvas');
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('gestureLabel').textContent = '';
+    showPage('home');
+};
+
+window.flipCamera = async function() {
+    isFrontCamera = !isFrontCamera;
+    await openCamera();
+};
+
+// ========== Recording Loop ==========
+window.toggleRecording = function() {
+    isRecording = !isRecording;
+    const btn = document.getElementById('mainBtn');
+    const badge = document.getElementById('confidenceBadge');
+    const fpsEl = document.getElementById('fpsCounter');
+
+    if (isRecording) {
+        btn.textContent = '\u23F9';
+        btn.classList.add('recording');
+        badge.style.display = 'flex';
+        fpsEl.style.display = 'block';
+        updateSubtitle('', true);
+        lastVideoTime = -1;
+        startDetectionLoop();
+    } else {
+        btn.textContent = '\u25B6';
+        btn.classList.remove('recording');
+        badge.style.display = 'none';
+        fpsEl.style.display = 'none';
+        updateSubtitle('', false);
+        stopDetectionLoop();
+        document.getElementById('gestureLabel').textContent = '';
+        clearGestureSequence();
+    }
+};
+
+function startDetectionLoop() {
+    const video = document.getElementById('cameraVideo');
+    const canvas = document.getElementById('landmarkCanvas');
+    const ctx = canvas.getContext('2d');
+    const gestureLabel = document.getElementById('gestureLabel');
+    const fpsEl = document.getElementById('fpsCounter');
+    const handIndicator = document.getElementById('handIndicator');
+
+    fpsLast = performance.now();
+    fpsFrames = 0;
+    let lastTimestamp = -1;
+    let _lastDetTime = 0;
+    const _detInterval = 80; // Run recognition at most every 80ms for higher FPS
+
+    function detect() {
+        if (!isRecording) { animFrameId = requestAnimationFrame(detect); return; }
+
+        // FPS counter
+        fpsFrames++;
+        const now = performance.now();
+        if (now - fpsLast >= 1000) {
+            fpsEl.textContent = fpsFrames + ' FPS';
+            fpsFrames = 0;
+            fpsLast = now;
+        }
+
+        // Throttle recognition to reduce CPU load and increase FPS
+        if (now - _lastDetTime < _detInterval) {
+            animFrameId = requestAnimationFrame(detect);
+            return;
+        }
+
+        if (gestureRecognizer && modelReady && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+            _lastDetTime = now;
+            lastVideoTime = video.currentTime;
+
+            const timestampMs = now;
+            const ts = timestampMs <= lastTimestamp ? lastTimestamp + 1 : timestampMs;
+            lastTimestamp = ts;
+
+            try {
+                const results = gestureRecognizer.recognizeForVideo(video, ts);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const numDetected = results.landmarks ? results.landmarks.length : 0;
+
+                // 手数指示器
+                if (handIndicator) {
+                    handIndicator.textContent = numDetected === 0 ? '' : numDetected === 1 ? '✋ 1只手' : '🤲 2只手';
+                }
+
+                if (numDetected > 0) {
+                    drawHandLandmarks(ctx, canvas, results.landmarks, results.handednesses);
+
+                    // ===== 双手数据分析 =====
+                    const handsData = [];
+                    for (let h = 0; h < numDetected; h++) {
+                        const lm = results.landmarks[h];
+                        const handedness = results.handednesses && results.handednesses[h] && results.handednesses[h][0]
+                            ? results.handednesses[h][0].displayName : 'Right';
+                        const fingerStates = analyzeFingerStates(lm);
+                        handsData.push({ lm, handedness, fingerStates, wristX: lm[0].x, wristY: lm[0].y });
+                    }
+
+                    // ===== 更新动态手势历史帧 =====
+                    dynamicHistory.push({ timestamp: ts, hands: handsData.map(h => ({
+                        x: h.wristX, y: h.wristY, fingerStates: h.fingerStates, handedness: h.handedness
+                    }))});
+                    if (dynamicHistory.length > DYNAMIC_HISTORY_SIZE) dynamicHistory.shift();
+
+                    // ===== 动态手势识别（最高优先级）=====
+                    const dynamicResult = recognizeDynamicGesture(dynamicHistory);
+
+                    // ===== 静态手势识别（双手+单手）=====
+                    let staticResult = null;
+                    if (!dynamicResult) {
+                        staticResult = recognizeStaticGesture(handsData);
+                    }
+
+                    // ===== MediaPipe 原始手势（兜底）=====
+                    let rawGestureName = 'None';
+                    let gestureScore = 0;
+                    if (results.gestures && results.gestures.length > 0 && results.gestures[0].length > 0) {
+                        rawGestureName = results.gestures[0][0].categoryName || 'None';
+                        gestureScore = results.gestures[0][0].score || 0;
+                    }
+                    const stableMediaPipe = getStableGesture(rawGestureName);
+
+                    // ===== 整合结果（优先级：动态 > 双手静态 > 单手静态 > MediaPipe）=====
+                    let finalText = '';
+                    let finalScore = 0;
+                    let displayEmoji = '';
+                    let isDynamic = false;
+
+                    if (dynamicResult) {
+                        const stableDyn = getStableDynamic(dynamicResult.zh);
+                        if (stableDyn && stableDyn !== '__none__') {
+                            finalText = stableDyn; finalScore = dynamicResult.score;
+                            displayEmoji = dynamicResult.emoji || '🌊'; isDynamic = true;
+                        }
+                    }
+                    if (!finalText && staticResult) {
+                        const stableSt = getStableText(staticResult.zh);
+                        if (stableSt && stableSt !== '__none__') {
+                            finalText = stableSt; finalScore = staticResult.score;
+                            displayEmoji = staticResult.emoji || '🖐️';
+                        }
+                    }
+                    if (!finalText && stableMediaPipe !== 'None') {
+                        const info = GESTURE_MAP[stableMediaPipe] || GESTURE_MAP['None'];
+                        finalText = info.zh; finalScore = gestureScore; displayEmoji = info.emoji;
+                    }
+
+                    // 动态badge
+                    const dynBadge = document.getElementById('dynamicBadge');
+                    if (dynBadge) {
+                        if (isDynamic && finalText) { dynBadge.textContent = '🌊 ' + finalText; dynBadge.style.display = 'block'; }
+                        else dynBadge.style.display = 'none';
+                    }
+
+                    updateConfidence(finalScore);
+                    gestureLabel.textContent = finalText ? (displayEmoji + ' ' + finalText) : '';
+
+                    if (finalText) {
+                        const nowMs = Date.now();
+                        if (nowMs - lastUpdateTime > debounceMs) {
+                            lastUpdateTime = nowMs;
+                            addToGestureSequence(finalText);
+                            saveToHistory(finalText, finalScore, isDynamic ? '__dynamic__' : (staticResult ? '__custom__' : rawGestureName));
+                            if (subtitleEnabled) updateSubtitle((displayEmoji + ' ' + finalText), true);
+                            if (ttsEnabled && finalText !== lastSpoken) { lastSpoken = finalText; speak(finalText); }
+                        }
+                    } else {
+                        if (subtitleEnabled) updateSubtitle('', true);
+                    }
+                } else {
+                    gestureLabel.textContent = '';
+                    updateSubtitle('', true);
+                    updateConfidence(0);
+                    const dynBadge = document.getElementById('dynamicBadge');
+                    if (dynBadge) dynBadge.style.display = 'none';
+                    if (dynamicHistory.length > 0) dynamicHistory.splice(0, dynamicHistory.length);
+                }
+            } catch (e) {
+                console.error('Recognition error:', e);
+            }
+        }
+
+        animFrameId = requestAnimationFrame(detect);
+    }
+
+    detect();
+}
+
+function stopDetectionLoop() {
+    if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+}
+
+// ========== Gesture Stabilizer v10.0 ==========
+// 增强稳定器：加权投票 + 时间衰减 + 更大缓冲区
+const gestureBuffer = [];
+const BUFFER_SIZE = 8; // 5→8，更长的观察窗口
+const STABLE_THRESHOLD = 0.55; // 0.6→0.55，略宽松避免丢失有效手势
+
+function getStableGesture(currentGesture) {
+    gestureBuffer.push({ gesture: currentGesture, time: Date.now() });
+    if (gestureBuffer.length > BUFFER_SIZE) gestureBuffer.shift();
+
+    const now = Date.now();
+    const counts = {};
+    let maxWeight = 0, bestGesture = 'None';
+
+    for (const entry of gestureBuffer) {
+        // 时间衰减：越旧权重越低（半衰期 200ms）
+        const age = now - entry.time;
+        const weight = Math.exp(-age / 200);
+        counts[entry.gesture] = (counts[entry.gesture] || 0) + weight;
+    }
+
+    for (const [g, w] of Object.entries(counts)) {
+        if (w > maxWeight) { maxWeight = w; bestGesture = g; }
+    }
+
+    const totalWeight = Object.values(counts).reduce((a, b) => a + b, 0);
+    if (maxWeight / totalWeight >= STABLE_THRESHOLD) return bestGesture;
+    return gestureBuffer.length >= BUFFER_SIZE ? bestGesture : 'None';
+}
+
+// 静态自定义识别稳定器（增强版）
+const customBuffer = [];
+const CUSTOM_BUFFER_SIZE = 8;
+function getStableText(currentText) {
+    if (!currentText) {
+        customBuffer.push({ text: '__none__', time: Date.now() });
+        if (customBuffer.length > CUSTOM_BUFFER_SIZE) customBuffer.shift();
+        return '__none__';
+    }
+    customBuffer.push({ text: currentText, time: Date.now() });
+    if (customBuffer.length > CUSTOM_BUFFER_SIZE) customBuffer.shift();
+
+    const now = Date.now();
+    const counts = {};
+    let maxWeight = 0, best = '__none__';
+
+    for (const entry of customBuffer) {
+        const age = now - entry.time;
+        const weight = Math.exp(-age / 250); // 静态手势衰减稍慢
+        counts[entry.text] = (counts[entry.text] || 0) + weight;
+    }
+
+    for (const [g, w] of Object.entries(counts)) {
+        if (w > maxWeight) { maxWeight = w; best = g; }
+    }
+
+    const totalWeight = Object.values(counts).reduce((a, b) => a + b, 0);
+    return maxWeight / totalWeight >= STABLE_THRESHOLD ? best : '__none__';
+}
+
+// 动态手势稳定器（独立缓冲区，更宽松）
+const dynamicBuffer = [];
+const DYNAMIC_BUFFER_SIZE = 5; // 3→5，避免动态手势抖动
+function getStableDynamic(currentText) {
+    if (!currentText) {
+        dynamicBuffer.push({ text: '__none__', time: Date.now() });
+        if (dynamicBuffer.length > DYNAMIC_BUFFER_SIZE) dynamicBuffer.shift();
+        return '__none__';
+    }
+    dynamicBuffer.push({ text: currentText, time: Date.now() });
+    if (dynamicBuffer.length > DYNAMIC_BUFFER_SIZE) dynamicBuffer.shift();
+
+    const now = Date.now();
+    const counts = {};
+    let maxWeight = 0, best = '__none__';
+
+    for (const entry of dynamicBuffer) {
+        const age = now - entry.time;
+        const weight = Math.exp(-age / 300); // 动态手势衰减更慢
+        counts[entry.text] = (counts[entry.text] || 0) + weight;
+    }
+
+    for (const [g, w] of Object.entries(counts)) {
+        if (w > maxWeight) { maxWeight = w; best = g; }
+    }
+
+    const totalWeight = Object.values(counts).reduce((a, b) => a + b, 0);
+    return maxWeight / totalWeight >= 0.50 ? best : '__none__';
+}
+
+// ========== Hand Landmark Drawing ==========
+const HAND_CONNECTIONS = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],
+    [13,17],[17,18],[18,19],[19,20],
+    [0,17]
+];
+
+function drawHandLandmarks(ctx, canvas, allLandmarks, handednesses) {
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const video = document.getElementById('cameraVideo');
+
+    const vw = video.videoWidth || 1;
+    const vh = video.videoHeight || 1;
+    const containerAspect = cw / ch;
+    const videoAspect = vw / vh;
+    let sx, sy, sw, sh;
+    if (videoAspect > containerAspect) {
+        sh = vh; sw = vh * containerAspect;
+        sx = (vw - sw) / 2; sy = 0;
+    } else {
+        sw = vw; sh = vw / containerAspect;
+        sx = 0; sy = (vh - sh) / 2;
+    }
+
+    function mapX(landmarkX) {
+        // 前置摄像头：video 未通过 CSS 镜像（避免 object-fit + transform 兼容性问题），
+        // 在 JS 层手动翻转 X 坐标使骨架与原始画面一致
+        let x = isFrontCamera ? (1 - landmarkX) : landmarkX;
+        return ((x * vw - sx) / sw) * cw;
+    }
+    function mapY(landmarkY) {
+        return ((landmarkY * vh - sy) / sh) * ch;
+    }
+
+    // 双手使用不同颜色（第一只手橙色，第二只手蓝色）
+    const handColors = [
+        { line: 'rgba(201,100,66,0.75)', point: '#d97757', tip: '#c96442' },
+        { line: 'rgba(56,152,236,0.75)', point: '#4a9fd4', tip: '#3898ec' }
+    ];
+
+    for (let hi = 0; hi < allLandmarks.length; hi++) {
+        const landmarks = allLandmarks[hi];
+        const color = handColors[hi % 2];
+
+        ctx.strokeStyle = color.line;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+
+        for (const [a, b] of HAND_CONNECTIONS) {
+            if (a < landmarks.length && b < landmarks.length) {
+                ctx.beginPath();
+                ctx.moveTo(mapX(landmarks[a].x), mapY(landmarks[a].y));
+                ctx.lineTo(mapX(landmarks[b].x), mapY(landmarks[b].y));
+                ctx.stroke();
+            }
+        }
+
+        const tips = [4, 8, 12, 16, 20];
+        for (let i = 0; i < landmarks.length; i++) {
+            const lm = landmarks[i];
+            const isTip = tips.includes(i);
+            const px = mapX(lm.x);
+            const py = mapY(lm.y);
+
+            ctx.beginPath();
+            ctx.arc(px, py, isTip ? 7 : 4, 0, Math.PI * 2);
+            ctx.fillStyle = isTip ? color.tip : color.point;
+            ctx.fill();
+
+            if (isTip) {
+                ctx.beginPath();
+                ctx.arc(px, py, 7, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        // 手腕上方显示左/右手标签
+        if (landmarks[0]) {
+            const wx = mapX(landmarks[0].x);
+            const wy = mapY(landmarks[0].y);
+            const handedness = handednesses && handednesses[hi] && handednesses[hi][0] ? handednesses[hi][0].displayName : '';
+            if (handedness) {
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillStyle = hi === 0 ? 'rgba(201,100,66,0.9)' : 'rgba(56,152,236,0.9)';
+                ctx.textAlign = 'center';
+                ctx.fillText(handedness === 'Left' ? '左手' : '右手', wx, wy + 22);
+            }
+        }
+    }
+}
+
+// ========== Custom Gesture Recognition v10.0 ==========
+// 手指状态分析（返回浮点置信度 0~1，而非布尔值）
+function analyzeFingerStates(landmarks) {
+    return {
+        thumb:  getFingerConfidence(landmarks, 'thumb'),
+        index:  getFingerConfidence(landmarks, 'index'),
+        middle: getFingerConfidence(landmarks, 'middle'),
+        ring:   getFingerConfidence(landmarks, 'ring'),
+        pinky:  getFingerConfidence(landmarks, 'pinky'),
+        // 布尔快捷方式（置信度 > 0.5 视为伸直，向后兼容）
+        get thumbB() { return this.thumb > 0.5; },
+        get indexB() { return this.index > 0.5; },
+        get middleB() { return this.middle > 0.5; },
+        get ringB() { return this.ring > 0.5; },
+        get pinkyB() { return this.pinky > 0.5; },
+    };
+}
+
+// 计算单指伸展置信度（0=完全弯曲, 1=完全伸直）
+function getFingerConfidence(landmarks, finger) {
+    let mcpIdx, pipIdx, dipIdx, tipIdx;
+    switch (finger) {
+        case 'thumb':  return getThumbConfidence(landmarks);
+        case 'index':  mcpIdx=5; pipIdx=6; dipIdx=7; tipIdx=8; break;
+        case 'middle': mcpIdx=9; pipIdx=10; dipIdx=11; tipIdx=12; break;
+        case 'ring':   mcpIdx=13; pipIdx=14; dipIdx=15; tipIdx=16; break;
+        case 'pinky':  mcpIdx=17; pipIdx=18; dipIdx=19; tipIdx=20; break;
+    }
+    const mcp = landmarks[mcpIdx], pip = landmarks[pipIdx];
+    const dip = landmarks[dipIdx], tip = landmarks[tipIdx];
+    const wrist = landmarks[0];
+
+    // 指标1: MCP-PIP-TIP 弯曲角度（PIV关节角度）
+    const angleScore = getJointAngleScore(pip, mcp, tip);
+
+    // 指标2: MCP到指尖距离比（直线距离）
+    const distMcpTip = dist3d(mcp, tip);
+    const distMcpPip = dist3d(mcp, pip) + 0.001;
+    // 完全伸直：distRatio ≈ 2.0；弯曲：distRatio ≈ 1.0 或更小
+    const distScore = clamp01((distMcpTip / distMcpPip - 1.0) / 1.2);
+
+    // 指标3: 指尖方向（TIP-PIP向量与MCP-PIP向量夹角余弦）
+    const vDir1 = sub3d(pip, mcp);
+    const vDir2 = sub3d(tip, pip);
+    const dotDir = dot3d(vDir1, vDir2);
+    const mag1 = Math.sqrt(vDir1.x**2 + vDir1.y**2 + vDir1.z**2) + 0.0001;
+    const mag2 = Math.sqrt(vDir2.x**2 + vDir2.y**2 + vDir2.z**2) + 0.0001;
+    const cosDir = dotDir / (mag1 * mag2);
+    const dirScore = clamp01((cosDir + 1.0) / 2.0); // -1→0, +1→1
+
+    // 指标4: DIP关节是否伸直（防止中间弯曲但末端伸直的误判）
+    const dipAngle = getJointAngleScore(dip, pip, tip);
+
+    // 综合加权：角度40% + 距离25% + 方向20% + DIP角度15%
+    const raw = angleScore * 0.40 + distScore * 0.25 + dirScore * 0.20 + dipAngle * 0.15;
+    return clamp01(raw);
+}
+
+// 拇指伸展置信度（拇指方向与四指不同，单独处理）
+function getThumbConfidence(landmarks) {
+    const wrist = landmarks[0], cmc = landmarks[1], mcp = landmarks[2];
+    const ip = landmarks[3], tip = landmarks[4];
+    const indexMcp = landmarks[5];
+
+    // 指标1: CMC-MCP-TIP 弯曲角度（主要指标）
+    const angleScore = getJointAngleScore(mcp, cmc, tip);
+
+    // 指标2: 拇指外展程度（离食指根部越远 = 越伸展）
+    const distTipIndex = dist3d(tip, indexMcp);
+    const distCmcIndex = dist3d(cmc, indexMcp) + 0.001;
+    const spreadScore = clamp01((distTipIndex / distCmcIndex - 0.3) / 0.7);
+
+    // 指标3: 拇指长度比（伸展时tip更远离wrist）
+    const thumbLen = dist3d(wrist, tip);
+    const mcpLen = dist3d(wrist, mcp) + 0.001;
+    const lengthScore = clamp01((thumbLen / mcpLen - 1.0) / 0.3);
+
+    // 指标4: 拇指外展方向（向量夹角，而不是简单阈值）
+    const thumbVec = sub3d(tip, cmc);
+    const refVec = sub3d(indexMcp, cmc);
+    const dotThumb = dot3d(thumbVec, refVec);
+    const magThumb = Math.sqrt(thumbVec.x**2 + thumbVec.y**2 + thumbVec.z**2) + 0.0001;
+    const magRef = Math.sqrt(refVec.x**2 + refVec.y**2 + refVec.z**2) + 0.0001;
+    const spreadCosine = dotThumb / (magThumb * magRef);
+    // cosine ≈ 1.0 = 拇指和食指同向（收拢），≈ 0 = 垂直（外展），≈ -1 = 反向
+    const lateralScore = clamp01((spreadCosine + 0.5) / 1.5);
+
+    const raw = angleScore * 0.40 + spreadScore * 0.25 + lengthScore * 0.15 + lateralScore * 0.20;
+    return clamp01(raw);
+}
+
+// ========== 3D数学工具函数 ==========
+function dist3d(a, b) {
+    return Math.sqrt((a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2);
+}
+function sub3d(a, b) { return { x: a.x-b.x, y: a.y-b.y, z: a.z-b.z }; }
+function dot3d(a, b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+// 计算关节角度得分（中点处的弯曲程度）
+// 直线=1.0（完全伸直），弯折=0.0
+function getJointAngleScore(vertex, p1, p2) {
+    const v1 = sub3d(p1, vertex);
+    const v2 = sub3d(p2, vertex);
+    const len1 = Math.sqrt(v1.x*v1.x + v1.y*v1.y + v1.z*v1.z) + 0.0001;
+    const len2 = Math.sqrt(v2.x*v2.x + v2.y*v2.y + v2.z*v2.z) + 0.0001;
+    const cosAngle = dot3d(v1, v2) / (len1 * len2);
+    // cosAngle ≈ 1.0 时直线（伸直），≈ -1.0 时完全弯折
+    // 映射到 0~1：弯曲 → 0，伸直 → 1
+    return clamp01((cosAngle + 0.3) / 1.3); // -0.3→0, 1.0→1
+}
+
+// ---- 向后兼容接口 ----
+function isFingerExtended(landmarks, mcpIdx, pipIdx, tipIdx) {
+    const conf = getFingerConfidence(landmarks,
+        mcpIdx === 5 ? 'index' : mcpIdx === 9 ? 'middle' : mcpIdx === 13 ? 'ring' : 'pinky');
+    return conf > 0.5;
+}
+function isThumbExtended(landmarks) {
+    return getThumbConfidence(landmarks) > 0.5;
+}
+function countExtended(fs) {
+    // 同时兼容旧布尔格式和新置信度格式
+    if (typeof fs.thumb === 'number') return [fs.thumb, fs.index, fs.middle, fs.ring, fs.pinky].filter(v => v > 0.5).length;
+    return [fs.thumb, fs.index, fs.middle, fs.ring, fs.pinky].filter(Boolean).length;
+}
+// 获取伸展手指数（浮点版，用于精细匹配）
+function countExtendedSoft(fs) {
+    if (typeof fs.thumb === 'number') return fs.thumb + fs.index + fs.middle + fs.ring + fs.pinky;
+    return [fs.thumb, fs.index, fs.middle, fs.ring, fs.pinky].filter(Boolean).length;
+}
+
+// ===== 静态手势识别（单手+双手） =====
+function recognizeStaticGesture(handsData) {
+    if (handsData.length === 0) return null;
+
+    // ★ 最高优先级：匹配用户训练模板
+    const trainedResult = matchTrainedTemplates(handsData);
+    if (trainedResult) return trainedResult;
+
+    // 双手组合优先
+    if (handsData.length >= 2) {
+        const result = recognizeTwoHandSign(handsData[0], handsData[1]);
+        if (result) return result;
+    }
+
+    // 单手识别（取置信度最高的）
+    let best = null;
+    for (const hand of handsData) {
+        const r = recognizeSingleHandSign(hand.fingerStates, hand.handedness);
+        if (r && (!best || r.score > best.score)) best = r;
+    }
+    return best;
+}
+
+// 双手组合手势（v10.0 修复死代码 + 增加掌心方向判断）
+function recognizeTwoHandSign(hand1, hand2) {
+    const fs1 = hand1.fingerStates, fs2 = hand2.fingerStates;
+    // 兼容新旧格式
+    const t1=fs1.thumb>0.5, i1=fs1.index>0.5, m1=fs1.middle>0.5, r1=fs1.ring>0.5, p1=fs1.pinky>0.5;
+    const t2=fs2.thumb>0.5, i2=fs2.index>0.5, m2=fs2.middle>0.5, r2=fs2.ring>0.5, p2=fs2.pinky>0.5;
+    const c1 = countExtended(fs1), c2 = countExtended(fs2);
+
+    // 计算双手距离（归一化坐标，0~1范围）
+    const dx = hand1.wristX - hand2.wristX;
+    const dy = hand1.wristY - hand2.wristY;
+    const handDist = Math.sqrt(dx*dx + dy*dy);
+
+    // 掌心方向估算（用中指MCP到腕部的方向）
+    const palm1Up = hand1.lm ? hand1.lm[9].y < hand1.lm[0].y : false;
+    const palm2Up = hand2.lm ? hand2.lm[9].y < hand2.lm[0].y : false;
+
+    // ===== 高置信度匹配（要求两手都满足条件）=====
+
+    // 我爱你：任一手 = 拇指+食指+小指（ILoveYou形，另一手不同）
+    if ((t1 && i1 && !m1 && !r1 && p1 && !(t2 && i2 && !m2 && !r2 && p2)) ||
+        (t2 && i2 && !m2 && !r2 && p2 && !(t1 && i1 && !m1 && !r1 && p1))) {
+        return { zh: '我爱你', emoji: '🤟', score: 0.93, cat: '词语' };
+    }
+    // 双手都是ILY = 我也爱你
+    if (t1 && i1 && !m1 && !r1 && p1 && t2 && i2 && !m2 && !r2 && p2) {
+        return { zh: '我也爱你', emoji: '🤟🤟', score: 0.92, cat: '词语' };
+    }
+
+    // 双手拇指向上 = 很好/赞（其余手指弯曲）
+    if (t1 && !i1 && !m1 && !r1 && !p1 && t2 && !i2 && !m2 && !r2 && !p2) {
+        return { zh: '很好/赞', emoji: '👍👍', score: 0.90, cat: '情感状态' };
+    }
+
+    // 双手全张开 + 掌心向外（两手间距大）= 欢迎/你好
+    if (c1 === 5 && c2 === 5 && handDist > 0.25) {
+        return { zh: '欢迎', emoji: '👐', score: 0.89, cat: '问候礼貌' };
+    }
+    // 双手全张开 + 间距小 = 合掌/祈祷
+    if (c1 >= 4 && c2 >= 4 && handDist < 0.15) {
+        return { zh: '请/感恩', emoji: '🙏', score: 0.87, cat: '问候礼貌' };
+    }
+    // 双手全张开 = 你好（通用）
+    if (c1 === 5 && c2 === 5) {
+        return { zh: '你好', emoji: '👐', score: 0.86, cat: '词语' };
+    }
+
+    // 一手全张开 + 一手握拳 = 帮助/给
+    if ((c1 >= 4 && c2 === 0) || (c1 === 0 && c2 >= 4)) {
+        if (handDist > 0.20) return { zh: '帮助', emoji: '🤝', score: 0.84, cat: '词语' };
+        return { zh: '给', emoji: '🤲', score: 0.82, cat: '动作动词' };
+    }
+
+    // 双手握拳 + 靠近 = 加油/干杯
+    if (c1 === 0 && c2 === 0) {
+        if (handDist < 0.20) return { zh: '加油/干杯', emoji: '✊', score: 0.86, cat: '常用场景' };
+        return { zh: '加油', emoji: '✊', score: 0.82, cat: '词语' };
+    }
+
+    // 双手仅食指 + 靠近 = 朋友
+    if (i1 && !m1 && !r1 && !p1 && i2 && !m2 && !r2 && !p2) {
+        if (handDist < 0.15) return { zh: '朋友', emoji: '🤞', score: 0.89, cat: '社会交往' };
+        return { zh: '朋友', emoji: '🤞', score: 0.86, cat: '词语' };
+    }
+
+    // 双手V字 = 快乐/耶/和平
+    if (i1 && m1 && !r1 && !p1 && i2 && m2 && !r2 && !p2) {
+        return { zh: '快乐/耶', emoji: '✌️', score: 0.88, cat: '情感状态' };
+    }
+
+    // 一手V字 + 一手平掌 = 和平/胜利
+    if ((i1 && m1 && !r1 && !p1 && c2 >= 4) || (i2 && m2 && !r2 && !p2 && c1 >= 4)) {
+        return { zh: '和平/胜利', emoji: '✌️🖐️', score: 0.83, cat: '社会交往' };
+    }
+
+    // 双手摊开 + 指尖朝上 = 什么/不知道
+    if (c1 >= 4 && c2 >= 4 && palm1Up && palm2Up && handDist > 0.18) {
+        return { zh: '什么/不知道', emoji: '🤷', score: 0.83, cat: '疑问词' };
+    }
+
+    // 双手同数字 = 双N
+    if (c1 >= 1 && c1 <= 5 && c2 >= 1 && c2 <= 5 && c1 === c2) {
+        return { zh: '双' + c1, emoji: String(c1) + String(c1), score: 0.80, cat: '数字' };
+    }
+
+    // 一手向上 + 一手向下 = 高低/选择
+    if (palm1Up !== palm2Up && c1 >= 3 && c2 >= 3) {
+        return { zh: '选择/比较', emoji: '⚖️', score: 0.78, cat: '常用场景' };
+    }
+
+    // 双手同伸3指 = 很多/许多
+    if (c1 >= 3 && c2 >= 3 && c1 <= 4 && c2 <= 4 && handDist > 0.15) {
+        return { zh: '很多/许多', emoji: '👌👌', score: 0.76, cat: '形容词' };
+    }
+
+    return null;
+}
+
+// 单手静态手势（v10.0 使用置信度阈值改进判断）
+function recognizeSingleHandSign(fs, handedness) {
+    // 使用置信度阈值（向后兼容：fs.thumb 可能是布尔或 0~1 浮点）
+    const t   = fs.thumb  > 0.5 ? 1 : 0;
+    const i   = fs.index  > 0.5 ? 1 : 0;
+    const m   = fs.middle > 0.5 ? 1 : 0;
+    const r   = fs.ring   > 0.5 ? 1 : 0;
+    const p   = fs.pinky  > 0.5 ? 1 : 0;
+    const ext = t + i + m + r + p;
+
+    // -------- 数字 0-9（最高优先级）--------
+    if (ext === 0) return { zh: '0',    emoji: '✊', score: 0.92, cat: '数字' };
+    if (t===0 && i===1 && m===0 && r===0 && p===0) return { zh: '1', emoji: '☝️', score: 0.93, cat: '数字' };
+    if (t===0 && i===1 && m===1 && r===0 && p===0) return { zh: '2', emoji: '✌️', score: 0.93, cat: '数字' };
+    if (t===0 && i===1 && m===1 && r===1 && p===0) return { zh: '3', emoji: '🤟', score: 0.91, cat: '数字' };
+    if (t===0 && i===1 && m===1 && r===1 && p===1) return { zh: '4', emoji: '🖖', score: 0.89, cat: '数字' };
+    if (t===1 && i===1 && m===1 && r===1 && p===1) return { zh: '5', emoji: '🖐️', score: 0.93, cat: '数字' };
+    if (t===1 && i===0 && m===0 && r===0 && p===1) return { zh: '6', emoji: '🤙', score: 0.91, cat: '数字' };
+    if (t===1 && i===1 && m===0 && r===0 && p===0) return { zh: '7', emoji: '🤌', score: 0.88, cat: '数字' };
+    if (t===1 && i===1 && m===0 && r===0 && p===0 && fs.thumb > 0.6 && fs.index > 0.6) return { zh: '8', emoji: '👆', score: 0.88, cat: '数字' };
+    if (t===1 && i===1 && m===1 && r===1 && p===0) return { zh: '9', emoji: '🤞', score: 0.86, cat: '数字' };
+    // 数字10：食指中指交叉
+    if (t===0 && i===1 && m===1 && r===0 && p===0 && fs.thumb < 0.3) return { zh: '10', emoji: '✌️✊', score: 0.82, cat: '数字' };
+
+    // -------- 常用单手词语手势 --------
+    // 拇指向上 = 好/棒/点赞
+    if (t===1 && i===0 && m===0 && r===0 && p===0)
+        return { zh: '好/棒', emoji: '👍', score: 0.92, cat: '情感状态' };
+
+    // 握拳 = 停止/没有
+    if (ext === 0)
+        return { zh: '握拳/停止', emoji: '✊', score: 0.90, cat: '常用场景' };
+
+    // 五指张开 + 掌心向外 = 停止/不要
+    if (ext === 5 && fs.thumb > 0.7)
+        return { zh: '张开/停', emoji: '🖐️', score: 0.87, cat: '常用场景' };
+
+    // 食指伸直 = 你/一/指
+    if (t===0 && i===1 && m===0 && r===0 && p===0)
+        return { zh: '一/指', emoji: '☝️', score: 0.89, cat: '常用场景' };
+
+    // 食指中指并拢 = 二/胜利/是
+    if (t===0 && i===1 && m===1 && r===0 && p===0)
+        return { zh: '二/胜利', emoji: '✌️', score: 0.91, cat: '常用场景' };
+
+    // 拇指+食指伸展 = L(字母) / 八
+    if (t===1 && i===1 && m===0 && r===0 && p===0)
+        return { zh: 'L(字母)', emoji: '👌', score: 0.85, cat: '字母' };
+
+    // 拇指+小指伸展 = Y(字母) / 我爱你（单手）
+    if (t===1 && i===0 && m===0 && r===0 && p===1)
+        return { zh: 'Y(字母)', emoji: '🤙', score: 0.86, cat: '字母' };
+
+    // 仅中指伸直 = 不/拒绝
+    if (t===0 && i===0 && m===1 && r===0 && p===0)
+        return { zh: '不/拒绝', emoji: '🖕', score: 0.79, cat: '是非否定' };
+
+    // 仅无名指 = 很少见的单手势（待扩展）
+    if (t===0 && i===0 && m===0 && r===1 && p===0)
+        return { zh: '无名指手势', emoji: '💍', score: 0.60, cat: '常用场景' };
+
+    // 拇指+食指+小指 = I Love You 单手
+    if (t===1 && i===1 && m===0 && r===0 && p===1)
+        return { zh: '我爱你(单)', emoji: '🤟', score: 0.90, cat: '情感状态' };
+
+    // 四指张开拇指收 = B(字母形）
+    if (t===0 && i===1 && m===1 && r===1 && p===1)
+        return { zh: 'B(字母)', emoji: '🖐️', score: 0.84, cat: '字母' };
+
+    return null;
+}
+
+// ===== 动态手势识别 =====
+function recognizeDynamicGesture(history) {
+    if (history.length < 10) return null;
+
+    const recent = history.slice(-15);
+    const oldest = recent[0];
+    const newest = recent[recent.length - 1];
+    if (!oldest.hands.length || !newest.hands.length) return null;
+
+    const oldH = oldest.hands[0];
+    const newH = newest.hands[0];
+    const dx = newH.x - oldH.x;
+    const dy = newH.y - oldH.y;
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+    const totalMove = Math.sqrt(dx*dx + dy*dy);
+    const newExt = countExtended(newH.fingerStates);
+    const oldExt = countExtended(oldH.fingerStates);
+
+    // 1. 挥手（再见）：手掌张开 + 左右往返摆动
+    if (newExt >= 4 && absDx > 0.13 && absDx > absDy * 1.5) {
+        let dirChanges = 0;
+        for (let i = 1; i < recent.length - 1; i++) {
+            if (!recent[i].hands[0] || !recent[i+1].hands[0]) continue;
+            const d1 = recent[i].hands[0].x - recent[i-1].hands[0].x;
+            const d2 = recent[i+1].hands[0].x - recent[i].hands[0].x;
+            if (d1 * d2 < 0) dirChanges++;
+        }
+        if (dirChanges >= 1) return { zh: '再见', emoji: '👋', score: 0.90, cat: '词语' };
+    }
+
+    // 2. 点头/是：食指伸直 + 手向下运动
+    if (newH.fingerStates.index > 0.5 && newH.fingerStates.middle < 0.5 && dy > 0.10 && absDy > absDx * 1.5) {
+        return { zh: '是/对', emoji: '👇', score: 0.83, cat: '词语' };
+    }
+
+    // 3. 停止：手掌从弯曲迅速张开（原地）
+    if (newExt >= 4 && oldExt <= 1 && totalMove < 0.06) {
+        return { zh: '停止', emoji: '✋', score: 0.82, cat: '词语' };
+    }
+
+    // 4. 拒绝/不要：手掌半张 + 水平摆动
+    if (newExt >= 3 && absDx > 0.10 && absDy < 0.05) {
+        return { zh: '不要', emoji: '🙅', score: 0.80, cat: '词语' };
+    }
+
+    // 5. 画圆（重复/再来）：腕部轨迹呈圆形
+    if (recent.length >= 15) {
+        const xs = recent.map(f => f.hands[0] ? f.hands[0].x : 0);
+        const ys = recent.map(f => f.hands[0] ? f.hands[0].y : 0);
+        const xRange = Math.max(...xs) - Math.min(...xs);
+        const yRange = Math.max(...ys) - Math.min(...ys);
+        if (xRange > 0.08 && yRange > 0.06 && xRange < 0.28 && yRange < 0.22) {
+            const mxFirst = xs.slice(0, 5).reduce((a,b)=>a+b,0)/5;
+            const mxLast  = xs.slice(-5).reduce((a,b)=>a+b,0)/5;
+            if (Math.abs(mxFirst - mxLast) < 0.07 && newExt >= 1) {
+                return { zh: '再来/重复', emoji: '🔄', score: 0.76, cat: '词语' };
+            }
+        }
+    }
+
+    // 6. 向上挥（打招呼）：手掌张开 + 向上运动
+    if (newExt >= 4 && dy < -0.11 && absDy > absDx) {
+        return { zh: '你好', emoji: '👋', score: 0.82, cat: '词语' };
+    }
+
+    // 7. 向下推（给/请）：手掌张开 + 向下运动
+    if (newExt >= 4 && dy > 0.09 && absDy > absDx) {
+        return { zh: '请/给', emoji: '🤲', score: 0.77, cat: '词语' };
+    }
+
+    // 8. 握拳→张开 = 好的
+    if (newExt >= 4 && oldExt === 0 && totalMove < 0.07) {
+        return { zh: '好的', emoji: '👍', score: 0.83, cat: '词语' };
+    }
+
+    // 9. 张开→握拳 = 完成
+    if (newExt === 0 && oldExt >= 4 && totalMove < 0.07) {
+        return { zh: '完成', emoji: '✊', score: 0.79, cat: '常用场景' };
+    }
+
+    // ===== v9.5 新增动态手势 =====
+    // 10. 向左挥（过来/来）
+    if (newExt >= 3 && dx > 0.10 && absDx > absDy * 1.5) {
+        return { zh: '过来/来', emoji: '👉', score: 0.81, cat: '常用场景' };
+    }
+    // 11. 向右挥（去/走）
+    if (newExt >= 3 && dx < -0.10 && absDx > absDy * 1.5) {
+        return { zh: '走/去', emoji: '👋', score: 0.80, cat: '动作动词' };
+    }
+    // 12. 向上抬（起/站起来）
+    if (newExt >= 2 && dy < -0.09 && absDy > absDx * 1.5) {
+        return { zh: '起/站起来', emoji: '☝️', score: 0.78, cat: '动作动词' };
+    }
+    // 13. 向下压（坐下/安静）
+    if (newExt >= 2 && dy > 0.09 && absDy > absDx * 1.5) {
+        return { zh: '坐下/安静', emoji: '👇', score: 0.77, cat: '动作动词' };
+    }
+    // 14. 画圈（想/思考）
+    if (recent.length >= 18) {
+        const xs2 = recent.map(f => f.hands[0] ? f.hands[0].x : 0);
+        const ys2 = recent.map(f => f.hands[0] ? f.hands[0].y : 0);
+        const xCenter = xs2.reduce((a,b)=>a+b,0)/xs2.length;
+        const yCenter = ys2.reduce((a,b)=>a+b,0)/ys2.length;
+        const radii = xs2.map((x,i) => Math.sqrt((x-xCenter)**2 + (ys2[i]-yCenter)**2));
+        const avgR = radii.reduce((a,b)=>a+b,0)/radii.length;
+        const variance = radii.reduce((a,b)=>a+(b-avgR)**2,0)/radii.length;
+        if (variance < 0.002 && avgR > 0.03 && newExt >= 1) {
+            return { zh: '想/思考', emoji: '🤔', score: 0.76, cat: '动作动词' };
+        }
+    }
+    // 15. 快速左右摆（不/不是）
+    if (newExt >= 3 && absDx > 0.06 && absDy < 0.05 && dirChanges >= 2) {
+        return { zh: '不/不是', emoji: '🙅', score: 0.82, cat: '是非否定' };
+    }
+
+    // ===== v10.0 新增动态手势 =====
+    // 16. 拍手（双手相碰）：检测双手手腕距离快速减少
+    if (history.length >= 8) {
+        const hPrev = history[history.length - 8];
+        if (hPrev.hands.length >= 2 && recent[recent.length-1].hands.length >= 2) {
+            const prevDist = Math.sqrt((hPrev.hands[0].x - hPrev.hands[1].x)**2 + (hPrev.hands[0].y - hPrev.hands[1].y)**2);
+            const nowDist = Math.sqrt((newH.x - history[history.length-1].hands[0].x)**2 + (newH.y - history[history.length-1].hands[0].y)**2);
+            // 简化：检测单手快速接近另一手（需要双手数据，此处用单手速度近似）
+        }
+    }
+
+    // 16. 向上举（举手/我）
+    if (newExt >= 2 && dy < -0.13 && absDy > absDx * 2) {
+        return { zh: '我/举手', emoji: '✋', score: 0.80, cat: '人称代词' };
+    }
+
+    // 17. 向下压+停留（停/不要动）
+    if (newExt >= 3 && dy > 0.08 && absDy > absDx * 1.5 && totalMove < 0.05) {
+        return { zh: '停/不要动', emoji: '🛑', score: 0.81, cat: '常用场景' };
+    }
+
+    // 18. 向前推（给/递/这个）
+    if (newExt >= 3 && Math.abs(newH.x - oldest.hands[0].x) > 0.12 && absDx > absDy * 1.5 && dy > -0.05 && dy < 0.05) {
+        return { zh: '给/这个', emoji: '🤲', score: 0.79, cat: '动作动词' };
+    }
+
+    // 19. 指向头部（想/思考）
+    if (newExt >= 1 && newExt <= 3 && Math.abs(newH.x - 0.5) < 0.15 && newH.y < 0.35) {
+        // 手指尖指向头部附近
+        return { zh: '想/思考', emoji: '🤔', score: 0.78, cat: '动作动词' };
+    }
+
+    // 20. 快速握拳-张开交替（开始/准备）
+    if (history.length >= 6) {
+        let openCloseCount = 0;
+        for (let i = 1; i < Math.min(history.length, 6); i++) {
+            const e1 = countExtended(history[i-1].hands[0] ? history[i-1].hands[0].fingerStates : {thumb:0,index:0,middle:0,ring:0,pinky:0});
+            const e2 = countExtended(history[i].hands[0] ? history[i].hands[0].fingerStates : {thumb:0,index:0,middle:0,ring:0,pinky:0});
+            if (Math.abs(e1 - e2) >= 3) openCloseCount++;
+        }
+        if (openCloseCount >= 2) return { zh: '开始/准备', emoji: '🏁', score: 0.75, cat: '常用场景' };
+    }
+
+    return null;
+}
+
+// ========== UI Updates ==========
+function updateSubtitle(text, isActive) {
+    const box = document.getElementById('subtitleBox');
+    const textEl = document.getElementById('subtitleText');
+    const waitingEl = document.getElementById('subtitleWaiting');
+
+    if (isActive && !text) {
+        box.classList.add('waiting');
+        textEl.textContent = '';
+        waitingEl.style.display = 'flex';
+    } else if (text) {
+        box.classList.remove('waiting');
+        textEl.textContent = text;
+        waitingEl.style.display = 'none';
+        box.style.opacity = '0';
+        box.style.transform = 'translateY(8px)';
+        requestAnimationFrame(() => { box.style.opacity = '1'; box.style.transform = 'translateY(0)'; });
+    } else {
+        box.classList.remove('waiting');
+        textEl.textContent = '';
+        waitingEl.style.display = 'none';
+    }
+}
+
+function updateConfidence(conf) {
+    const text = document.getElementById('confText');
+    const dot = document.getElementById('confDot');
+    const pct = Math.round(conf * 100);
+    text.textContent = pct + '%';
+    if (conf >= 0.8) dot.style.background = '#4ADE80';
+    else if (conf >= 0.5) dot.style.background = '#F59E0B';
+    else dot.style.background = '#F87171';
+}
+
+// ========== Gesture Sequence ==========
+function addToGestureSequence(gestureName) {
+    if (gestureSequence.length > 0 && gestureSequence[gestureSequence.length - 1] === gestureName) return;
+    gestureSequence.push(gestureName);
+    if (gestureSequence.length > MAX_SEQ_DISPLAY) gestureSequence.shift();
+    renderGestureSequence();
+}
+
+function renderGestureSequence() {
+    const el = document.getElementById('gestureSeq');
+    if (!el) return;
+    el.innerHTML = gestureSequence.map((g, i) => {
+        // g 可能是手势名（MediaPipe）或中文文本（自定义识别）
+        let display = g;
+        const info = GESTURE_MAP[g];
+        if (info) display = info.emoji + ' ' + info.zh;
+        else display = '🖐️ ' + g;
+        const isLatest = i === gestureSequence.length - 1;
+        return `<div class="seq-item ${isLatest ? 'latest' : ''}">${display}</div>`;
+    }).join('');
+    // 更新句子显示
+    updateSentenceDisplay();
+}
+
+function clearGestureSequence() {
+    gestureSequence.length = 0;
+    gestureBuffer.length = 0;
+    customBuffer.length = 0;
+    if (typeof dynamicBuffer !== 'undefined') dynamicBuffer.length = 0;
+    if (dynamicHistory) dynamicHistory.length = 0;
+    const el = document.getElementById('gestureSeq');
+    if (el) el.innerHTML = '';
+    const dynBadge = document.getElementById('dynamicBadge');
+    if (dynBadge) dynBadge.style.display = 'none';
+    updateSentenceDisplay();
+}
+
+// ========== Sentence Generation ==========
+function updateSentenceDisplay() {
+    const sentenceEl = document.getElementById('sentenceText');
+    if (!sentenceEl) return;
+
+    if (gestureSequence.length === 0) {
+        sentenceEl.textContent = '识别句子将显示在这里…';
+        sentenceEl.style.opacity = '0.4';
+        return;
+    }
+
+    // 去除连续重复
+    const cleaned = [];
+    for (const cur of gestureSequence) {
+        if (cleaned.length > 0 && cleaned[cleaned.length - 1] === cur) continue;
+        cleaned.push(cur);
+    }
+
+    // 提取中文文本（清理掉数字、括号等）
+    const textParts = cleaned.map(g => {
+        if (/[\u4e00-\u9fff]/.test(g)) {
+            return g.split('/')[0].split('（')[0].replace(/[0-9]/g, '').trim();
+        }
+        const info = GESTURE_MAP[g];
+        if (info) return info.zh.split('/')[0].trim();
+        return g;
+    }).filter(t => t && t.length > 0 && !/^\d+$/.test(t));
+
+    let sentence = textParts.join('');
+
+    // 短语修正映射
+    const phraseMap = {
+        '你好再见': '你好，再见！',
+        '我你': '我想你',
+        '你我': '你好',
+        '谢谢你': '谢谢你！',
+        '我爱你': '我爱你！',
+        '是好': '是的，好的',
+        '好的完成': '好的，完成！',
+    };
+    sentence = phraseMap[sentence] || sentence;
+
+    // 自动加感叹号
+    const exclamWords = ['你好', '再见', '谢谢', '我爱你', '加油', '好的', '欢迎'];
+    if (exclamWords.includes(sentence) && !sentence.endsWith('！')) {
+        sentence += '！';
+    }
+
+    sentenceEl.textContent = sentence;
+    sentenceEl.style.opacity = '1';
+}
+
+// ========== TTS ==========
+function speak(text) {
+    if (!ttsEnabled || !text || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = parseFloat(localStorage.getItem('setting_speed') || '1');
+    u.pitch = parseFloat(localStorage.getItem('setting_pitch') || '1');
+    u.lang = 'zh-CN';
+    u.volume = 1;
+    window.speechSynthesis.speak(u);
+}
+
+window.toggleTts = function() {
+    ttsEnabled = !ttsEnabled;
+    const btn = document.getElementById('ttsBtn');
+    btn.innerHTML = ttsEnabled ? '&#128266;' : '&#128263;';
+    btn.classList.toggle('tts-on', ttsEnabled);
+    if (!ttsEnabled) window.speechSynthesis?.cancel();
+};
+
+window.updateTtsBtn = function() {
+    ttsEnabled = document.getElementById('ttsToggle').checked;
+    const btn = document.getElementById('ttsBtn');
+    btn.innerHTML = ttsEnabled ? '&#128266;' : '&#128263;';
+    btn.classList.toggle('tts-on', ttsEnabled);
+};
+
+window.toggleSubtitle = function() {
+    subtitleEnabled = !subtitleEnabled;
+    const btn = document.getElementById('subBtn');
+    btn.classList.toggle('sub-on', subtitleEnabled);
+    if (!subtitleEnabled) {
+        updateSubtitle('', false);
+    }
+};
+
+window.updateSubBtn = function() {
+    subtitleEnabled = document.getElementById('subtitleToggle').checked;
+    const btn = document.getElementById('subBtn');
+    btn.classList.toggle('sub-on', subtitleEnabled);
+    if (!subtitleEnabled) updateSubtitle('', false);
+};
+
+// ========== History ==========
+function getHistory() { try { return JSON.parse(localStorage.getItem('sign_history_v2') || '[]'); } catch(e) { return []; } }
+
+function saveToHistory(text, conf, gestureName) {
+    const history = getHistory();
+    if (history.length > 0 && history[history.length-1].gesture === gestureName && Date.now() - history[history.length-1].timestamp < 3000) return;
+    history.push({ text, confidence: conf, gesture: gestureName, timestamp: Date.now() });
+    if (history.length > 200) history.splice(0, history.length - 200);
+    localStorage.setItem('sign_history_v2', JSON.stringify(history));
+}
+
+function renderHistory() {
+    const list = document.getElementById('historyList');
+    const clearBtn = document.getElementById('clearHistoryBtn');
+    const history = getHistory().reverse();
+
+    if (!history.length) {
+        list.innerHTML = '<div class="empty-state"><div class="ei">&#128336;</div><p>暂无识别记录</p><p class="sub">开始识别后，记录将显示在这里</p></div>';
+        clearBtn.style.display = 'none';
+        return;
+    }
+    clearBtn.style.display = 'flex';
+
+    list.innerHTML = history.map(item => {
+        const d = new Date(item.timestamp);
+        const time = (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+        const emoji = (GESTURE_MAP[item.gesture] || { emoji: '🖐️' }).emoji;
+        const tag = item.gesture === '__dynamic__' ? '动态' : item.gesture === '__custom__' ? '自定义' : 'AI';
+        return `<div class="history-item"><div class="h-icon">${emoji}</div><div><div class="h-text">${escapeHtml(item.text)}</div><div class="h-meta"><span>${time}</span><span>${Math.round(item.confidence*100)}%</span><span class="lang-tag">${tag}</span></div></div></div>`;
+    }).join('');
+}
+
+window.showClearDialog = function() { document.getElementById('clearDialog').classList.add('show'); };
+window.hideDialog = function() { document.getElementById('clearDialog').classList.remove('show'); };
+window.clearHistory = function() { localStorage.removeItem('sign_history_v2'); hideDialog(); renderHistory(); showToast('历史记录已清空'); };
+
+// ========== Settings ==========
+window.saveSetting = function(k, v) { localStorage.setItem('setting_'+k, v); };
+
+function loadSettings() {
+    if (localStorage.getItem('setting_gpu') === 'false') document.getElementById('gpuToggle').checked = false;
+    if (localStorage.getItem('setting_tts') === 'false') { document.getElementById('ttsToggle').checked = false; ttsEnabled = false; updateTtsBtn(); }
+    if (localStorage.getItem('setting_subtitle') === 'false') { document.getElementById('subtitleToggle').checked = false; subtitleEnabled = false; updateSubBtn(); }
+    const mh = localStorage.getItem('setting_maxHands');
+    if (mh) document.getElementById('maxHandsSelect').value = mh;
+    else document.getElementById('maxHandsSelect').value = '2'; // 默认双手
+    const sp = localStorage.getItem('setting_speed');
+    if (sp) { document.getElementById('speedSlider').value = sp; document.getElementById('speedValue').textContent = sp + 'x'; }
+    const pi = localStorage.getItem('setting_pitch');
+    if (pi) { document.getElementById('pitchSlider').value = pi; document.getElementById('pitchValue').textContent = pi; }
+}
+
+// ========== Diagnostics ==========
+window.runDiagnostics = function() {
+    const el = document.getElementById('diagResult');
+    el.style.display = 'block';
+
+    const pageDir = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+    const baseUrl = pageDir + 'assets';
+
+    const checks = [];
+    checks.push(`<b>模型状态:</b> ${modelReady ? '<span style="color:#4caf50">OK</span>' : '<span style="color:#f44336">NOT READY</span>'} (${modelDelegate || 'N/A'})`);
+    checks.push(`<b>MediaPipe:</b> v${MP_VERSION}`);
+    checks.push(`<b>手势识别器:</b> ${gestureRecognizer ? 'created' : '<span style="color:#f44336">null</span>'}`);
+    checks.push(`<b>SDK 加载:</b> ${FilesetResolver ? '<span style="color:#4caf50">OK</span> (Embedded)' : '<span style="color:#f44336">FAILED</span>'}`);
+    checks.push(`<b>摄像头:</b> ${cameraStream ? '<span style="color:#4caf50">active</span>' : 'inactive'}`);
+    checks.push(`<b>录制中:</b> ${isRecording}`);
+    checks.push(`<b>TTS:</b> ${ttsEnabled ? 'on' : 'off'} (${window.speechSynthesis ? 'supported' : 'unsupported'})`);
+    checks.push(`<b>手势缓冲:</b> ${gestureBuffer.length}/${BUFFER_SIZE}`);
+    checks.push(`<b>动态帧历史:</b> ${dynamicHistory.length}/${DYNAMIC_HISTORY_SIZE}`);
+    checks.push(`<b>词典词语数:</b> ${CHINESE_SIGN_DICT.length}`);
+    checks.push(`<b>历史记录:</b> ${getHistory().length} 条`);
+
+    // Resource paths
+    checks.push(`<br><b>页面 URL:</b> <span style="opacity:0.7">${window.location.href}</span>`);
+    checks.push(`<b>页面目录:</b> <span style="opacity:0.7">${pageDir}</span>`);
+    checks.push(`<b>WASM 基础路径:</b> <span style="opacity:0.7">${baseUrl}</span>`);
+    checks.push(`<b>Model URL:</b> <span style="opacity:0.7">${baseUrl}/gesture_recognizer.task</span>`);
+    checks.push(`<b>协议:</b> <span style="opacity:0.7">${window.location.protocol}</span>`);
+
+    // User agent
+    checks.push(`<br><b>UA:</b> <span style="opacity:0.7">${navigator.userAgent.substring(0, 120)}</span>`);
+
+    el.innerHTML = checks.map(c => `<div style="margin:2px 0">${c}</div>`).join('');
+};
+
+// ========== Toast ==========
+window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+};
+
+// ========== Utils ==========
+function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ========== PWA Service Worker Registration ==========
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => {
+                console.log('[PWA] Service Worker 注册成功:', reg.scope);
+                // Check for updates
+                reg.addEventListener('updatefound', () => {
+                    const newWorker = reg.installing;
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            console.log('[PWA] 新版本可用');
+                        }
+                    });
+                });
+            })
+            .catch(err => console.log('[PWA] Service Worker 注册失败:', err));
+    });
+}
+
+// ========== PWA Install Prompt ==========
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    // Show install tip in settings or as a toast after 5 seconds
+    setTimeout(() => {
+        if (deferredInstallPrompt) {
+            showToast('💡 可安装为应用，点击浏览器菜单选择「添加到主屏幕」');
+        }
+    }, 5000);
+});
+</script>
+</body>
+</html>

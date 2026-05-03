@@ -1,0 +1,66 @@
+{
+  "name": "手语翻译",
+  "short_name": "手语翻译",
+  "description": "中国通用手语词典 · 实时手势识别 · 个性化AI训练 · 完全离线运行",
+  "start_url": "./sign_language_offline.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f4ed",
+  "theme_color": "#c96442",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "scope": "./",
+  "categories": ["education", "health", "accessibility", "utilities"],
+  "screenshots": [
+    {
+      "src": "./assets/screenshot_home.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "label": "首页 - 手语翻译主界面"
+    },
+    {
+      "src": "./assets/screenshot_camera.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "label": "摄像头识别界面"
+    },
+    {
+      "src": "./assets/screenshot_dict.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "label": "中国手语词典 - 341个词条"
+    }
+  ],
+  "icons": [
+    {
+      "src": "./assets/app_icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "开始识别",
+      "short_name": "识别",
+      "description": "打开摄像头开始实时手语识别",
+      "url": "./sign_language_offline.html#camera",
+      "icons": [{ "src": "./assets/app_icon.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "手语词典",
+      "short_name": "词典",
+      "description": "浏览中国通用手语词典",
+      "url": "./sign_language_offline.html#dictionary",
+      "icons": [{ "src": "./assets/app_icon.png", "sizes": "96x96" }]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

@@ -1,0 +1,48 @@
+name: sign_language_app
+description: 手语实时翻译应用 - 通过摄像头识别手语并转换为语音和字幕
+publish_to: 'none'
+version: 3.0.0+3
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 摄像头
+  camera: ^0.10.5+9
+
+  # 权限管理
+  permission_handler: ^11.3.0
+
+  # TTS 语音合成
+  flutter_tts: ^4.0.2
+
+  # 手势识别（替代不可用的 mediapipe 包）
+  google_mlkit_pose_detection: ^0.13.0     # 身体姿态关键点
+  google_mlkit_image_labeling: ^0.13.0     # 可用于自定义手语模型分类
+
+  # HTTP 客户端（云端回退 API）
+  dio: ^5.7.0
+
+  # 状态管理
+  provider: ^6.1.2
+
+  # 本地存储（设置/历史）
+  shared_preferences: ^2.3.0
+
+  # 日志
+  logger: ^2.4.0
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/

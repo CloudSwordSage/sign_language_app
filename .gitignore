@@ -1,0 +1,40 @@
+.dart_tool/
+build/
+.vscode/
+.trae/
+*.log
+.flutter-plugins*
+.idea/
+*.iml
+
+# Flutter local artifacts
+.packages
+.pub/
+.pub-cache/
+
+# Platform local config
+android/local.properties
+android/.gradle/
+.kotlin/
+
+# Release packages
+dist-release/
+*.apk
+*.aab
+*.ipa
+
+# Web packaging/temp artifacts
+web/build_tmp/
+web/dist/
+web/*.exe
+web/*.spec
+web/*_log*.txt
+web/build_log.txt
+web/count2.txt
+web/dict_count.txt
+web/_check_tmp.js
+web/diag.html
+web/diagnose.html
+web/sign_language_offline_damaged.html
+
+assets/models/

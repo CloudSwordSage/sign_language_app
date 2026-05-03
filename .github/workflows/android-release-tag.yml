@@ -1,0 +1,106 @@
+name: Android Release (tag)
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Prepare Android signing files
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p android
+          echo "${KEYSTORE_BASE64}" | base64 --decode > android/release.keystore
+          cat > android/key.properties <<EOF
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=release.keystore
+          EOF
+
+      - name: Build Android APK (release, split per ABI)
+        run: flutter build apk --release --split-per-abi
+
+      - name: Generate SHA1 for APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for apk in build/app/outputs/flutter-apk/*-release.apk; do
+            sha1sum "$apk" | awk '{print $1}' > "${apk}.sha1"
+          done
+
+      - name: Build release notes from commits
+        id: release_notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          CURRENT_TAG="${GITHUB_REF_NAME}"
+          PREVIOUS_TAG="$(git tag --sort=-creatordate | grep -v "^${CURRENT_TAG}$" | head -n 1 || true)"
+
+          {
+            echo "body<<EOF"
+            echo "## 变更说明"
+            echo
+            if [ -n "${PREVIOUS_TAG}" ]; then
+              echo "比较范围: ${PREVIOUS_TAG} -> ${CURRENT_TAG}"
+              echo
+              git log "${PREVIOUS_TAG}..${GITHUB_SHA}" --pretty=format:'- %s (`%h`) - %an'
+            else
+              echo "首次发行（未找到上一个 tag），以下为本次提交历史："
+              echo
+              git log "${GITHUB_SHA}" --pretty=format:'- %s (`%h`) - %an' -n 100
+            fi
+            echo
+            echo "EOF"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Upload APK and SHA1 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-release-${{ github.ref_name }}
+          path: |
+            build/app/outputs/flutter-apk/*-release.apk
+            build/app/outputs/flutter-apk/*-release.apk.sha1
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          body: ${{ steps.release_notes.outputs.body }}
+          files: |
+            build/app/outputs/flutter-apk/*-release.apk
+            build/app/outputs/flutter-apk/*-release.apk.sha1
