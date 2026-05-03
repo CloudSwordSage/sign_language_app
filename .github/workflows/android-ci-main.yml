@@ -28,6 +28,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Download gesture model
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./scripts/get_model.sh
+          ./scripts/get_model.sh
+          test -f assets/models/gesture_recognizer.task
+
       - name: Prepare Android signing files
         shell: bash
         env:
